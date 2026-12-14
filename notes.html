@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>My Private Notes</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 15px;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background: #000000;
+    color: white;
+}
+
+.app {
+    width: 100%;
+    max-width: 500px;
+    margin: 20px auto;
+    padding: 25px 20px;
+    border-radius: 20px;
+    background: #000000;
+    border: 1px solid #444;
+}
+
+h2 {
+    text-align: center;
+    margin: 5px 0;
+    font-size: 24px;
+}
+
+.designer {
+    text-align: center;
+    font-size: 12px;
+    color: #a5f3fc;
+    font-style: italic;
+    letter-spacing: 1px;
+    margin-bottom: 25px;
+}
+
+input, textarea, select {
+    width: 100%;
+    padding: 13px;
+    margin: 8px 0;
+    border: 1px solid #666;
+    border-radius: 10px;
+    background: #171717;
+    color: white;
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #aaa;
+}
+
+textarea {
+    min-height: 150px;
+    resize: vertical;
+}
+
+button {
+    padding: 12px 14px;
+    border: 1px solid #666;
+    border-radius: 10px;
+    background: #222;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+    outline: 3px solid #67e8f9;
+    outline-offset: 2px;
+}
+
+.primary {
+    background: #FFBF00;
+    color: #152b64;
+    border-color: #FFBF00;
+}
+
+.danger {
+    background: #dc2626;
+    color: white;
+    border-color: #dc2626;
+}
+
+.full {
+    width: 100%;
+    margin-top: 10px;
+}
+
+.row {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.row button {
+    flex: 1;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* PIN SCREEN */
+
+.lock-screen {
+    text-align: center;
+    padding: 20px 0;
+}
+
+.lock-icon {
+    font-size: 50px;
+}
+
+.pin-input {
+    text-align: center;
+    font-size: 26px;
+    letter-spacing: 10px;
+}
+
+.message {
+    min-height: 20px;
+    color: #fde68a;
+    font-size: 13px;
+}
+
+/* RECOVERY SCREEN */
+
+.recovery-screen {
+    padding: 10px 0;
+}
+
+.recovery-screen h3 {
+    text-align: center;
+}
+
+.recovery-screen label {
+    display: block;
+    margin-top: 15px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+/* NOTES SCREEN */
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.toolbar h3 {
+    margin: 0;
+}
+
+.note {
+    margin-top: 12px;
+    padding: 15px;
+    border-radius: 12px;
+    color: #172033;
+    overflow-wrap: anywhere;
+}
+
+.note h3 {
+    margin: 0 0 8px;
+}
+
+.note p {
+    white-space: pre-wrap;
+    margin: 8px 0;
+}
+
+.note small {
+    display: block;
+    margin-top: 12px;
+    opacity: 0.75;
+}
+
+.note-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.note-actions button {
+    flex: 1;
+    background: white;
+    color: #152b64;
+}
+
+.note-actions .danger {
+    background: #dc2626;
+    color: white;
+}
+
+/* NOTE COLOURS */
+
+.color-red {
+    background: #fecaca;
+}
+
+.color-blue {
+    background: #bfdbfe;
+}
+
+.color-green {
+    background: #bbf7d0;
+}
+
+.color-yellow {
+    background: #fef08a;
+}
+
+.color-purple {
+    background: #e9d5ff;
+}
+
+/* NOTE EDITOR */
+
+.editor {
+    margin-top: 20px;
+    padding: 15px;
+    border: 1px solid #444;
+    border-radius: 14px;
+    background: #101010;
+}
+
+.editor label {
+    display: block;
+    margin-top: 12px;
+    font-weight: bold;
+}
+
+.status {
+    text-align: center;
+    margin-top: 15px;
+    font-size: 12px;
+    opacity: 0.9;
+}
+
+/* LIGHT MODE */
+
+body.light {
+    background: #eaf0ff;
+    color: #152b64;
+}
+
+.light .app {
+    background: white;
+    color: #152b64;
+    border-color: #ddd;
+    box-shadow: 0 8px 25px #0002;
+}
+
+.light .designer {
+    color: #365ca0;
+}
+
+.light input,
+.light textarea,
+.light select {
+    background: white;
+    color: #152b64;
+    border-color: #aaa;
+}
+
+.light input::placeholder,
+.light textarea::placeholder {
+    color: #777;
+}
+
+.light .editor {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+}
+
+.light button:not(.primary):not(.danger) {
+    background: #f1f5f9;
+    color: #152b64;
+    border-color: #cbd5e1;
+}
+
+.light .message {
+    color: #a16207;
+}
+
+@media (max-width: 360px) {
+    .app {
+        padding: 18px 12px;
+    }
+
+    button {
+        padding: 11px 8px;
+        font-size: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <h2>📝 My Private Notes</h2>
+
+    <p class="designer">
+        Designed by: Anurag R&amp;D
+    </p>
+
+    <!-- PIN SCREEN -->
+
+    <section id="lockScreen" class="lock-screen">
+
+        <div class="lock-icon">🔐</div>
+
+        <h3 id="lockTitle">
+            Create Your PIN
+        </h3>
+
+        <p id="lockHint">
+            Choose a 4-digit PIN
+        </p>
+
+        <form id="pinForm">
+
+            <input
+                type="password"
+                id="pin"
+                class="pin-input"
+                inputmode="numeric"
+                maxlength="4"
+                pattern="[0-9]{4}"
+                placeholder="••••"
+                autocomplete="off"
+                required
+            >
+
+            <button type="submit"
+                    id="unlockButton"
+                    class="primary full">
+                Continue
+            </button>
+
+        </form>
+
+        <button type="button"
+                id="forgotPinButton"
+                class="full"
+                hidden>
+            🔑 Forgot PIN?
+        </button>
+
+        <p id="lockMessage"
+           class="message"
+           aria-live="polite"></p>
+
+    </section>
+
+    <!-- SECURITY QUESTIONS SCREEN -->
+
+    <section id="recoveryScreen"
+             class="recovery-screen"
+             hidden>
+
+        <h3 id="recoveryTitle">
+            🔐 Security Questions
+        </h3>
+
+        <p id="recoveryHint">
+            Set your personal recovery answers.
+        </p>
+
+        <form id="recoveryForm">
+
+            <label for="favoriteDate">
+                📅 What is your favourite date?
+            </label>
+
+            <input
+                type="text"
+                id="favoriteDate"
+                placeholder="Example: 15 August"
+                required
+            >
+
+            <label for="favoriteName">
+                👤 What is your favourite name?
+            </label>
+
+            <input
+                type="text"
+                id="favoriteName"
+                placeholder="Enter favourite name"
+                required
+            >
+
+            <label for="favoriteHero">
+                🦸 Who is your favourite superhero?
+            </label>
+
+            <input
+                type="text"
+                id="favoriteHero"
+                placeholder="Example: Iron Man"
+                required
+            >
+
+            <div id="newPinFields" hidden>
+
+                <label for="newPin">
+                    Create New 4-Digit PIN
+                </label>
+
+                <input
+                    type="password"
+                    id="newPin"
+                    inputmode="numeric"
+                    maxlength="4"
+                    pattern="[0-9]{4}"
+                    placeholder="New PIN"
+                >
+
+                <label for="confirmNewPin">
+                    Confirm New PIN
+                </label>
+
+                <input
+                    type="password"
+                    id="confirmNewPin"
+                    inputmode="numeric"
+                    maxlength="4"
+                    pattern="[0-9]{4}"
+                    placeholder="Confirm PIN"
+                >
+
+            </div>
+
+            <button type="submit"
+                    id="recoverySubmit"
+                    class="primary full">
+                Save Security Questions
+            </button>
+
+            <button type="button"
+                    id="recoveryCancel"
+                    class="full">
+                ← Back
+            </button>
+
+        </form>
+
+        <p id="recoveryMessage"
+           class="message"
+           aria-live="polite"></p>
+
+    </section>
+
+    <!-- NOTES SCREEN -->
+
+    <section id="notesScreen" hidden>
+
+        <div class="toolbar">
+
+            <h3>📚 My Notes</h3>
+
+            <button type="button"
+                    id="themeButton">
+                ☀️ Light
+            </button>
+
+            <button type="button"
+                    id="lockButton">
+                🔒 Lock
+            </button>
+
+        </div>
+
+        <input
+            type="search"
+            id="search"
+            placeholder="🔍 Search notes"
+        >
+
+        <button type="button"
+                id="newNoteButton"
+                class="primary full">
+            + Create New Note
+        </button>
+
+        <!-- NOTE EDITOR -->
+
+        <div id="editor" class="editor" hidden>
+
+            <h3 id="editorTitle">
+                New Note
+            </h3>
+
+            <label for="noteTitle">
+                Note Title
+            </label>
+
+            <input
+                type="text"
+                id="noteTitle"
+                maxlength="100"
+                placeholder="Example: Train Timing"
+            >
+
+            <label for="noteText">
+                Write Your Note
+            </label>
+
+            <textarea
+                id="noteText"
+                placeholder="Write your note here..."
+            ></textarea>
+
+            <label for="noteColor">
+                Choose Note Colour
+            </label>
+
+            <select id="noteColor">
+                <option value="yellow">🟡 Yellow</option>
+                <option value="red">🔴 Red</option>
+                <option value="blue">🔵 Blue</option>
+                <option value="green">🟢 Green</option>
+                <option value="purple">🟣 Purple</option>
+            </select>
+
+            <div class="row">
+
+                <button type="button"
+                        id="saveButton"
+                        class="primary">
+                    💾 Save
+                </button>
+
+                <button type="button"
+                        id="cancelButton">
+                    Cancel
+                </button>
+
+            </div>
+
+        </div>
+
+        <div id="notesList"></div>
+
+        <!-- BACKUP -->
+
+        <div class="row">
+
+            <button type="button"
+                    id="exportButton">
+                📥 Backup
+            </button>
+
+            <button type="button"
+                    id="importButton">
+                📤 Restore
+            </button>
+
+        </div>
+
+        <input
+            type="file"
+            id="importFile"
+            accept=".json,application/json"
+            hidden
+        >
+
+        <p id="status"
+           class="status"
+           aria-live="polite"></p>
+
+        <p class="status">
+            Notes saved locally on this device
+        </p>
+
+    </section>
+
+</div>
+
+<script>
+"use strict";
+
+/* STORAGE KEYS */
+
+const PIN_KEY = "anurag_notes_pin";
+const NOTES_KEY = "anurag_personal_notes";
+const THEME_KEY = "anurag_notes_theme";
+const RECOVERY_KEY = "anurag_notes_recovery";
+
+/* ELEMENTS */
+
+const lockScreen = document.getElementById("lockScreen");
+const notesScreen = document.getElementById("notesScreen");
+const recoveryScreen = document.getElementById("recoveryScreen");
+
+const pinInput = document.getElementById("pin");
+const pinForm = document.getElementById("pinForm");
+const lockTitle = document.getElementById("lockTitle");
+const lockHint = document.getElementById("lockHint");
+const lockMessage = document.getElementById("lockMessage");
+const unlockButton = document.getElementById("unlockButton");
+const forgotPinButton = document.getElementById("forgotPinButton");
+
+const recoveryForm = document.getElementById("recoveryForm");
+const recoveryTitle = document.getElementById("recoveryTitle");
+const recoveryHint = document.getElementById("recoveryHint");
+const recoveryMessage = document.getElementById("recoveryMessage");
+const recoverySubmit = document.getElementById("recoverySubmit");
+const newPinFields = document.getElementById("newPinFields");
+
+const notesList = document.getElementById("notesList");
+const editor = document.getElementById("editor");
+const noteTitle = document.getElementById("noteTitle");
+const noteText = document.getElementById("noteText");
+const noteColor = document.getElementById("noteColor");
+const search = document.getElementById("search");
+const status = document.getElementById("status");
+
+const colors = [
+    "yellow", "red", "blue", "green", "purple"
+];
+
+let notes = [];
+let editingId = null;
+let unlocked = false;
+let setupStage = 0;
+let firstPin = "";
+let recoveryMode = "setup";
+
+/* STORAGE */
+
+function showStatus(message) {
+    status.textContent = message;
+}
+
+function readNotes() {
+    try {
+        const data = JSON.parse(
+            localStorage.getItem(NOTES_KEY) || "[]"
+        );
+
+        return Array.isArray(data) ? data : [];
+    } catch {
+        return [];
+    }
+}
+
+function saveNotes() {
+    try {
+        localStorage.setItem(
+            NOTES_KEY,
+            JSON.stringify(notes)
+        );
+
+        showStatus("✅ Notes saved successfully");
+        return true;
+
+    } catch {
+        showStatus("❌ Unable to save notes");
+        return false;
+    }
+}
+
+/* LOCK SCREEN */
+
+function updateForgotButton() {
+    const hasPin =
+        localStorage.getItem(PIN_KEY) !== null;
+
+    const hasRecovery =
+        localStorage.getItem(RECOVERY_KEY) !== null;
+
+    forgotPinButton.hidden = !(hasPin && hasRecovery);
+}
+
+function refreshLockScreen() {
+    const hasPin =
+        localStorage.getItem(PIN_KEY) !== null;
+
+    pinInput.value = "";
+    lockMessage.textContent = "";
+
+    if (!hasPin) {
+        setupStage = 0;
+        lockTitle.textContent = "Create Your PIN";
+        lockHint.textContent =
+            "Choose your personal 4-digit PIN";
+        unlockButton.textContent = "Continue";
+    } else {
+        lockTitle.textContent = "Welcome Back";
+        lockHint.textContent =
+            "Enter your 4-digit PIN";
+        unlockButton.textContent = "🔓 Unlock Notes";
+    }
+
+    updateForgotButton();
+}
+
+function openNotes() {
+    unlocked = true;
+    notes = readNotes();
+
+    lockScreen.hidden = true;
+    recoveryScreen.hidden = true;
+    notesScreen.hidden = false;
+
+    editor.hidden = true;
+    search.value = "";
+
+    renderNotes();
+}
+
+function lockNotes() {
+    unlocked = false;
+    notes = [];
+    editingId = null;
+
+    noteTitle.value = "";
+    noteText.value = "";
+
+    notesScreen.hidden = true;
+    recoveryScreen.hidden = true;
+    lockScreen.hidden = false;
+
+    refreshLockScreen();
+}
+
+/* PIN SETUP AND LOGIN */
+
+pinForm.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const pin = pinInput.value.trim();
+
+    if (!/^[0-9]{4}$/.test(pin)) {
+        lockMessage.textContent =
+            "Enter exactly 4 digits.";
+        return;
+    }
+
+    const savedPin = localStorage.getItem(PIN_KEY);
+
+    if (savedPin === null) {
+
+        if (setupStage === 0) {
+            firstPin = pin;
+            setupStage = 1;
+
+            pinInput.value = "";
+            lockTitle.textContent = "Confirm PIN";
+            lockHint.textContent =
+                "Enter the same PIN again";
+            unlockButton.textContent = "Create PIN";
+            return;
+        }
+
+        if (pin !== firstPin) {
+            lockMessage.textContent =
+                "PIN does not match.";
+            pinInput.value = "";
+            return;
+        }
+
+        try {
+            localStorage.setItem(PIN_KEY, pin);
+        } catch {
+            lockMessage.textContent =
+                "Unable to save PIN.";
+            return;
+        }
+
+        firstPin = "";
+
+        if (localStorage.getItem(RECOVERY_KEY) === null) {
+            openRecovery("setup");
+        } else {
+            openNotes();
+        }
+
+    } else {
+
+        if (pin === savedPin) {
+
+            if (localStorage.getItem(RECOVERY_KEY) === null) {
+                openRecovery("setup");
+            } else {
+                openNotes();
+            }
+
+        } else {
+            lockMessage.textContent =
+                "❌ Incorrect PIN";
+            pinInput.value = "";
+        }
+    }
+});
+
+/* SECURITY QUESTIONS */
+
+function normalizeAnswer(value) {
+    return value.trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+function getRecoveryAnswers() {
+    return [
+        normalizeAnswer(
+            document.getElementById("favoriteDate").value
+        ),
+        normalizeAnswer(
+            document.getElementById("favoriteName").value
+        ),
+        normalizeAnswer(
+            document.getElementById("favoriteHero").value
+        )
+    ];
+}
+
+function openRecovery(mode) {
+    recoveryMode = mode;
+
+    lockScreen.hidden = true;
+    notesScreen.hidden = true;
+    recoveryScreen.hidden = false;
+
+    recoveryForm.reset();
+    recoveryMessage.textContent = "";
+
+    newPinFields.hidden = mode !== "reset";
+
+    document.getElementById("newPin").required =
+        mode === "reset";
+
+    document.getElementById("confirmNewPin").required =
+        mode === "reset";
+
+    recoveryTitle.textContent =
+        mode === "setup"
+            ? "🔐 Set Security Questions"
+            : "🔑 Recover Your PIN";
+
+    recoveryHint.textContent =
+        mode === "setup"
+            ? "Save three answers for PIN recovery."
+            : "Enter the answers you saved earlier.";
+
+    recoverySubmit.textContent =
+        mode === "setup"
+            ? "Save Security Questions"
+            : "Verify & Reset PIN";
+}
+
+function closeRecovery() {
+    recoveryScreen.hidden = true;
+    lockScreen.hidden = false;
+    refreshLockScreen();
+}
+
+forgotPinButton.addEventListener("click", function() {
+    openRecovery("reset");
+});
+
+document.getElementById("recoveryCancel")
+.addEventListener("click", closeRecovery);
+
+recoveryForm.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const answers = getRecoveryAnswers();
+
+    if (answers.some(answer => answer === "")) {
+        recoveryMessage.textContent =
+            "Please answer all three questions.";
+        return;
+    }
+
+    if (recoveryMode === "setup") {
+
+        try {
+            localStorage.setItem(
+                RECOVERY_KEY,
+                JSON.stringify(answers)
+            );
+
+            openNotes();
+
+        } catch {
+            recoveryMessage.textContent =
+                "Unable to save recovery answers.";
+        }
+
+        return;
+    }
+
+    let savedAnswers;
+
+    try {
+        savedAnswers = JSON.parse(
+            localStorage.getItem(RECOVERY_KEY)
+        );
+    } catch {
+        recoveryMessage.textContent =
+            "Recovery information unavailable.";
+        return;
+    }
+
+    if (!Array.isArray(savedAnswers) ||
+        savedAnswers.length !== 3 ||
+        !answers.every((a, i) => a === savedAnswers[i])) {
+
+        recoveryMessage.textContent =
+            "❌ Incorrect security answers.";
+        return;
+    }
+
+    const newPin =
+        document.getElementById("newPin").value;
+
+    const confirmPin =
+        document.getElementById("confirmNewPin").value;
+
+    if (!/^[0-9]{4}$/.test(newPin)) {
+        recoveryMessage.textContent =
+            "Enter a valid 4-digit PIN.";
+        return;
+    }
+
+    if (newPin !== confirmPin) {
+        recoveryMessage.textContent =
+            "New PINs do not match.";
+        return;
+    }
+
+    try {
+        localStorage.setItem(PIN_KEY, newPin);
+
+        closeRecovery();
+
+        lockMessage.textContent =
+            "✅ PIN changed. Enter your new PIN.";
+
+    } catch {
+        recoveryMessage.textContent =
+            "Unable to save your new PIN.";
+    }
+});
+
+/* NOTES EDITOR */
+
+function newNote() {
+    editingId = null;
+
+    noteTitle.value = "";
+    noteText.value = "";
+    noteColor.value = "yellow";
+
+    document.getElementById("editorTitle")
+        .textContent = "New Note";
+
+    editor.hidden = false;
+    noteTitle.focus();
+}
+
+function editNote(id) {
+    const note = notes.find(n => n.id === id);
+    if (!note) return;
+
+    editingId = id;
+
+    noteTitle.value = note.title;
+    noteText.value = note.text;
+    noteColor.value = note.color;
+
+    document.getElementById("editorTitle")
+        .textContent = "Edit Note";
+
+    editor.hidden = false;
+    editor.scrollIntoView({ behavior: "smooth" });
+}
+
+function saveCurrentNote() {
+    if (!unlocked) return;
+
+    const title = noteTitle.value.trim();
+    const text = noteText.value.trim();
+    const color = noteColor.value;
+
+    if (!title && !text) {
+        showStatus("Please write a note first.");
+        return;
+    }
+
+    const now = new Date().toISOString();
+
+    if (editingId !== null) {
+        const note = notes.find(n => n.id === editingId);
+
+        if (note) {
+            note.title = title || "Untitled Note";
+            note.text = text;
+            note.color = color;
+            note.updated = now;
+        }
+    } else {
+        notes.unshift({
+            id: window.crypto && crypto.randomUUID
+                ? crypto.randomUUID()
+                : String(Date.now()) + Math.random(),
+
+            title: title || "Untitled Note",
+            text: text,
+            color: color,
+            updated: now
+        });
+    }
+
+    if (saveNotes()) {
+        editor.hidden = true;
+        editingId = null;
+        renderNotes();
+    }
+}
+
+function deleteNote(id) {
+    if (!confirm("Delete this note?")) return;
+
+    const previousNotes = notes;
+
+    notes = notes.filter(n => n.id !== id);
+
+    if (!saveNotes()) {
+        notes = previousNotes;
+        return;
+    }
+
+    renderNotes();
+}
+
+/* DISPLAY NOTES */
+
+function renderNotes() {
+    notesList.innerHTML = "";
+
+    const query = search.value.trim().toLowerCase();
+
+    const filtered = notes.filter(note =>
+        note.title.toLowerCase().includes(query) ||
+        note.text.toLowerCase().includes(query)
+    );
+
+    if (filtered.length === 0) {
+        const empty = document.createElement("p");
+
+        empty.textContent = query
+            ? "No matching notes found."
+            : "No notes yet. Create your first note!";
+
+        notesList.appendChild(empty);
+        return;
+    }
+
+    filtered.forEach(note => {
+        const card = document.createElement("article");
+
+        card.className = "note color-" +
+            (colors.includes(note.color)
+                ? note.color : "yellow");
+
+        const heading = document.createElement("h3");
+        heading.textContent = note.title;
+
+        const content = document.createElement("p");
+        content.textContent = note.text;
+
+        const date = document.createElement("small");
+        const parsed = new Date(note.updated);
+
+        date.textContent =
+            Number.isNaN(parsed.getTime())
+                ? ""
+                : "Updated: " + parsed.toLocaleString();
+
+        const actions = document.createElement("div");
+        actions.className = "note-actions";
+
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.textContent = "✏️ Edit";
+        edit.addEventListener("click", () => editNote(note.id));
+
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "danger";
+        del.textContent = "🗑️ Delete";
+        del.addEventListener("click", () => deleteNote(note.id));
+
+        actions.append(edit, del);
+        card.append(heading, content, date, actions);
+        notesList.appendChild(card);
+    });
+}
+
+/* BACKUP */
+
+document.getElementById("exportButton")
+.addEventListener("click", function() {
+    const blob = new Blob(
+        [JSON.stringify(notes, null, 2)],
+        { type: "application/json" }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "my-notes-backup.json";
+    link.click();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showStatus("Backup downloaded");
+});
+
+document.getElementById("importButton")
+.addEventListener("click", function() {
+    document.getElementById("importFile").click();
+});
+
+document.getElementById("importFile")
+.addEventListener("change", async function(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    try {
+        if (file.size > 5 * 1024 * 1024) {
+            throw new Error("Backup too large.");
+        }
+
+        const data = JSON.parse(await file.text());
+
+        if (!Array.isArray(data) || data.length > 10000) {
+            throw new Error("Invalid backup file.");
+        }
+
+        const restored = data.map(n => {
+            if (!n ||
+                typeof n.title !== "string" ||
+                typeof n.text !== "string") {
+                throw new Error("Invalid note.");
+            }
+
+            return {
+                id: window.crypto && crypto.randomUUID
+                    ? crypto.randomUUID()
+                    : String(Date.now()) + Math.random(),
+
+                title: n.title.slice(0, 100),
+                text: n.text.slice(0, 100000),
+
+                color: colors.includes(n.color)
+                    ? n.color : "yellow",
+
+                updated: new Date().toISOString()
+            };
+        });
+
+        if (!confirm(
+            "Restore backup? Existing notes will be replaced."
+        )) return;
+
+        const previous = notes;
+        notes = restored;
+
+        if (!saveNotes()) {
+            notes = previous;
+            return;
+        }
+
+        renderNotes();
+        showStatus("✅ Backup restored");
+
+    } catch (error) {
+        showStatus("❌ " + error.message);
+    } finally {
+        event.target.value = "";
+    }
+});
+
+/* BUTTON EVENTS */
+
+document.getElementById("newNoteButton")
+.addEventListener("click", newNote);
+
+document.getElementById("saveButton")
+.addEventListener("click", saveCurrentNote);
+
+document.getElementById("cancelButton")
+.addEventListener("click", function() {
+    editor.hidden = true;
+    editingId = null;
+});
+
+document.getElementById("lockButton")
+.addEventListener("click", lockNotes);
+
+search.addEventListener("input", renderNotes);
+
+/* LIGHT / DARK MODE */
+
+const themeButton = document.getElementById("themeButton");
+
+function applyTheme(theme) {
+    document.body.className =
+        theme === "light" ? "light" : "dark";
+
+    themeButton.textContent =
+        theme === "light"
+            ? "🌙 Dark"
+            : "☀️ Light";
+
+    try {
+        localStorage.setItem(THEME_KEY, theme);
+    } catch {}
+}
+
+themeButton.addEventListener("click", function() {
+    applyTheme(
+        document.body.classList.contains("light")
+            ? "dark" : "light"
+    );
+});
+
+try {
+    applyTheme(localStorage.getItem(THEME_KEY) || "dark");
+} catch {
+    applyTheme("dark");
+}
+
+/* LOCK WHEN APP GOES TO BACKGROUND */
+
+document.addEventListener("visibilitychange", function() {
+    if (document.hidden && unlocked) {
+        lockNotes();
+    }
+});
+
+/* START APP */
+
+refreshLockScreen();
+
+</script>
+
+</body>
+</html>
