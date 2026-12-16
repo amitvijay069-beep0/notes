@@ -1,18 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
 <meta charset="UTF-8">
-
-<meta name="viewport"
-content="width=device-width, initial-scale=1.0">
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>My Private Notes</title>
 
 <style>
-
-/* GENERAL */
-
 * {
     box-sizing: border-box;
 }
@@ -51,11 +44,7 @@ h2 {
     margin-bottom: 25px;
 }
 
-/* INPUTS */
-
-input,
-textarea,
-select {
+input, textarea, select {
     width: 100%;
     padding: 13px;
     margin: 8px 0;
@@ -76,8 +65,6 @@ textarea {
     min-height: 150px;
     resize: vertical;
 }
-
-/* BUTTONS */
 
 button {
     padding: 12px 14px;
@@ -251,25 +238,11 @@ select:focus-visible {
 
 /* NOTE COLOURS */
 
-.color-red {
-    background: #fecaca;
-}
-
-.color-blue {
-    background: #bfdbfe;
-}
-
-.color-green {
-    background: #bbf7d0;
-}
-
-.color-yellow {
-    background: #fef08a;
-}
-
-.color-purple {
-    background: #e9d5ff;
-}
+.color-red { background: #fecaca; }
+.color-blue { background: #bfdbfe; }
+.color-green { background: #bbf7d0; }
+.color-yellow { background: #fef08a; }
+.color-purple { background: #e9d5ff; }
 
 /* EDITOR */
 
@@ -292,6 +265,108 @@ select:focus-visible {
     margin-top: 15px;
     font-size: 12px;
     opacity: 0.9;
+}
+
+/* PHOTO FEATURE */
+
+.photo-section {
+    margin-top: 20px;
+    padding: 12px;
+    border: 1px solid #555;
+    border-radius: 12px;
+}
+
+.photo-section label {
+    display: block;
+    font-weight: bold;
+}
+
+.photo-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.photo-item {
+    position: relative;
+    min-width: 0;
+}
+
+.photo-item img,
+.saved-photo img {
+    width: 100%;
+    height: 95px;
+    object-fit: cover;
+    border-radius: 9px;
+    border: 1px solid #777;
+}
+
+.photo-remove {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    padding: 4px 8px;
+    border: none;
+    border-radius: 50%;
+    background: #dc2626;
+    color: white;
+}
+
+#photoCount {
+    font-size: 12px;
+    color: #fbbf24;
+}
+
+.photo-help {
+    font-size: 12px;
+    opacity: 0.8;
+}
+
+.saved-photos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.saved-photo {
+    padding: 0;
+    background: transparent;
+    border: none;
+}
+
+.saved-photo img {
+    display: block;
+    cursor: pointer;
+}
+
+/* PHOTO VIEWER */
+
+.photo-viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(0, 0, 0, 0.96);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.photo-viewer img {
+    max-width: 100%;
+    max-height: 85vh;
+    object-fit: contain;
+}
+
+.viewer-close {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: #FFBF00;
+    color: black;
+    font-size: 20px;
 }
 
 /* LIGHT MODE */
@@ -330,7 +405,11 @@ body.light {
     border-color: #cbd5e1;
 }
 
-.light button:not(.primary):not(.danger) {
+.light .photo-section {
+    border-color: #cbd5e1;
+}
+
+.light button:not(.primary):not(.danger):not(.photo-remove):not(.saved-photo):not(.viewer-close) {
     background: #f1f5f9;
     color: #152b64;
     border-color: #cbd5e1;
@@ -345,14 +424,12 @@ body.light {
     color: #92400e;
 }
 
-.light .attempt-info {
+.light .attempt-info,
+.light #photoCount {
     color: #92400e;
 }
 
-/* MOBILE */
-
 @media (max-width: 360px) {
-
     .app {
         padding: 18px 12px;
     }
@@ -362,7 +439,6 @@ body.light {
         font-size: 12px;
     }
 }
-
 </style>
 </head>
 
@@ -426,8 +502,7 @@ body.light {
         <div id="lockCountdown"
              class="countdown"
              aria-live="polite"
-             hidden>
-        </div>
+             hidden></div>
 
         <p id="attemptInfo"
            class="attempt-info"
@@ -544,13 +619,11 @@ body.light {
 
             <h3>📚 My Notes</h3>
 
-            <button type="button"
-                    id="themeButton">
+            <button type="button" id="themeButton">
                 ☀️ Light
             </button>
 
-            <button type="button"
-                    id="lockButton">
+            <button type="button" id="lockButton">
                 🔒 Lock
             </button>
 
@@ -573,13 +646,9 @@ body.light {
 
         <div id="editor" class="editor" hidden>
 
-            <h3 id="editorTitle">
-                New Note
-            </h3>
+            <h3 id="editorTitle">New Note</h3>
 
-            <label for="noteTitle">
-                Note Title
-            </label>
+            <label for="noteTitle">Note Title</label>
 
             <input
                 type="text"
@@ -588,9 +657,7 @@ body.light {
                 placeholder="Example: Train Timing"
             >
 
-            <label for="noteText">
-                Write Your Note
-            </label>
+            <label for="noteText">Write Your Note</label>
 
             <textarea
                 id="noteText"
@@ -609,16 +676,47 @@ body.light {
                 <option value="purple">🟣 Purple</option>
             </select>
 
+            <!-- NEW PHOTO UPLOAD -->
+
+            <div class="photo-section">
+
+                <label for="photoInput">
+                    📷 Attach Photos (Maximum 3)
+                </label>
+
+                <input
+                    type="file"
+                    id="photoInput"
+                    accept="image/*"
+                    multiple
+                >
+
+                <p id="photoCount">
+                    0 / 3 photos selected
+                </p>
+
+                <p class="photo-help">
+                    Select up to 3 images.
+                    Large images will be compressed.
+                </p>
+
+                <div id="photoPreview"
+                     class="photo-grid"></div>
+
+            </div>
+
             <div class="row">
 
-                <button type="button"
-                        id="saveButton"
-                        class="primary">
+                <button
+                    type="button"
+                    id="saveButton"
+                    class="primary">
                     💾 Save
                 </button>
 
-                <button type="button"
-                        id="cancelButton">
+                <button
+                    type="button"
+                    id="cancelButton">
                     Cancel
                 </button>
 
@@ -632,13 +730,15 @@ body.light {
 
         <div class="row">
 
-            <button type="button"
-                    id="exportButton">
+            <button
+                type="button"
+                id="exportButton">
                 📥 Backup
             </button>
 
-            <button type="button"
-                    id="importButton">
+            <button
+                type="button"
+                id="importButton">
                 📤 Restore
             </button>
 
@@ -656,17 +756,38 @@ body.light {
            aria-live="polite"></p>
 
         <p class="status">
-            Notes saved locally on this device
+            Notes and photos saved locally on this device
         </p>
 
     </section>
 
 </div>
 
+<!-- PHOTO VIEWER -->
+
+<div id="photoViewer"
+     class="photo-viewer"
+     role="dialog"
+     aria-modal="true"
+     aria-label="Photo viewer"
+     hidden>
+
+    <button
+        type="button"
+        id="closeViewer"
+        class="viewer-close">
+        ✕
+    </button>
+
+    <img id="viewerImage"
+         alt="Full-size note attachment">
+
+</div>
+
 <script>
 "use strict";
 
-/* STORAGE KEYS */
+/* EXISTING STORAGE KEYS */
 
 const PIN_KEY = "anurag_notes_pin";
 const NOTES_KEY = "anurag_personal_notes";
@@ -677,82 +798,50 @@ const ATTEMPT_KEY = "anurag_login_attempts";
 const LOCK_UNTIL_KEY = "anurag_lock_until";
 const LOGIN_STAGE_KEY = "anurag_login_stage";
 
+/* PHOTO DATABASE */
+
+const PHOTO_DB = "anurag_notes_photos";
+const PHOTO_STORE = "attachments";
+const MAX_PHOTOS = 3;
+
 /* ELEMENTS */
 
-const lockScreen =
-    document.getElementById("lockScreen");
+const $ = id => document.getElementById(id);
 
-const notesScreen =
-    document.getElementById("notesScreen");
+const lockScreen = $("lockScreen");
+const notesScreen = $("notesScreen");
+const recoveryScreen = $("recoveryScreen");
 
-const recoveryScreen =
-    document.getElementById("recoveryScreen");
+const pinInput = $("pin");
+const pinForm = $("pinForm");
+const lockTitle = $("lockTitle");
+const lockHint = $("lockHint");
+const lockMessage = $("lockMessage");
+const unlockButton = $("unlockButton");
+const forgotPinButton = $("forgotPinButton");
+const lockCountdown = $("lockCountdown");
+const attemptInfo = $("attemptInfo");
 
-const pinInput =
-    document.getElementById("pin");
+const recoveryForm = $("recoveryForm");
+const recoveryTitle = $("recoveryTitle");
+const recoveryHint = $("recoveryHint");
+const recoveryMessage = $("recoveryMessage");
+const recoverySubmit = $("recoverySubmit");
+const newPinFields = $("newPinFields");
 
-const pinForm =
-    document.getElementById("pinForm");
+const notesList = $("notesList");
+const editor = $("editor");
+const noteTitle = $("noteTitle");
+const noteText = $("noteText");
+const noteColor = $("noteColor");
+const search = $("search");
+const status = $("status");
 
-const lockTitle =
-    document.getElementById("lockTitle");
-
-const lockHint =
-    document.getElementById("lockHint");
-
-const lockMessage =
-    document.getElementById("lockMessage");
-
-const unlockButton =
-    document.getElementById("unlockButton");
-
-const forgotPinButton =
-    document.getElementById("forgotPinButton");
-
-const lockCountdown =
-    document.getElementById("lockCountdown");
-
-const attemptInfo =
-    document.getElementById("attemptInfo");
-
-const recoveryForm =
-    document.getElementById("recoveryForm");
-
-const recoveryTitle =
-    document.getElementById("recoveryTitle");
-
-const recoveryHint =
-    document.getElementById("recoveryHint");
-
-const recoveryMessage =
-    document.getElementById("recoveryMessage");
-
-const recoverySubmit =
-    document.getElementById("recoverySubmit");
-
-const newPinFields =
-    document.getElementById("newPinFields");
-
-const notesList =
-    document.getElementById("notesList");
-
-const editor =
-    document.getElementById("editor");
-
-const noteTitle =
-    document.getElementById("noteTitle");
-
-const noteText =
-    document.getElementById("noteText");
-
-const noteColor =
-    document.getElementById("noteColor");
-
-const search =
-    document.getElementById("search");
-
-const status =
-    document.getElementById("status");
+const photoInput = $("photoInput");
+const photoPreview = $("photoPreview");
+const photoCount = $("photoCount");
+const photoViewer = $("photoViewer");
+const viewerImage = $("viewerImage");
 
 const colors = [
     "yellow", "red", "blue", "green", "purple"
@@ -766,73 +855,316 @@ let firstPin = "";
 let recoveryMode = "setup";
 let loginTimer = null;
 
-/* VIBRATION FEATURE */
+let selectedPhotos = [];
+let photoDBPromise = null;
+let previewUrls = [];
+let viewerUrl = null;
+let editorSession = 0;
+let renderSession = 0;
+let saving = false;
+
+/* VIBRATION */
 
 function vibrateWrongPin() {
-
     if ("vibrate" in navigator) {
-
         try {
             navigator.vibrate([200, 100, 200]);
-        } catch (error) {
-            // Continue without vibration.
-        }
+        } catch {}
     }
 }
 
-/* STORAGE */
+/* GENERAL STORAGE */
 
 function showStatus(message) {
     status.textContent = message;
 }
 
 function readNotes() {
-
     try {
-
         const data = JSON.parse(
             localStorage.getItem(NOTES_KEY) || "[]"
         );
 
         return Array.isArray(data) ? data : [];
-
     } catch {
         return [];
     }
 }
 
 function saveNotes() {
-
     try {
-
         localStorage.setItem(
             NOTES_KEY,
             JSON.stringify(notes)
         );
 
         showStatus("✅ Notes saved successfully");
-
         return true;
-
     } catch {
-
         showStatus("❌ Unable to save notes");
-
         return false;
     }
 }
 
+/* INDEXEDDB */
+
+function openPhotoDB() {
+    if (photoDBPromise) return photoDBPromise;
+
+    photoDBPromise = new Promise((resolve, reject) => {
+        const request = indexedDB.open(PHOTO_DB, 1);
+
+        request.onupgradeneeded = () => {
+            const db = request.result;
+
+            if (!db.objectStoreNames.contains(PHOTO_STORE)) {
+                db.createObjectStore(PHOTO_STORE);
+            }
+        };
+
+        request.onsuccess = () => {
+            resolve(request.result);
+        };
+
+        request.onerror = () => {
+            reject(request.error);
+        };
+    }).catch(error => {
+        photoDBPromise = null;
+        throw error;
+    });
+
+    return photoDBPromise;
+}
+
+async function getPhotosForNote(noteId) {
+    const db = await openPhotoDB();
+
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction(PHOTO_STORE, "readonly");
+
+        const request = tx.objectStore(PHOTO_STORE)
+            .get(noteId);
+
+        request.onsuccess = () => {
+            resolve(request.result || []);
+        };
+
+        request.onerror = () => reject(request.error);
+    });
+}
+
+async function savePhotosForNote(noteId, photos) {
+    const db = await openPhotoDB();
+
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction(PHOTO_STORE, "readwrite");
+
+        tx.objectStore(PHOTO_STORE).put(photos, noteId);
+
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error);
+    });
+}
+
+async function deletePhotosForNote(noteId) {
+    const db = await openPhotoDB();
+
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction(PHOTO_STORE, "readwrite");
+
+        tx.objectStore(PHOTO_STORE).delete(noteId);
+
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error);
+    });
+}
+
+/* IMAGE COMPRESSION */
+
+async function compressPhoto(file) {
+    if (!file.type.startsWith("image/")) {
+        throw new Error("Please select image files only.");
+    }
+
+    if (file.size > 15 * 1024 * 1024) {
+        throw new Error("Each original image must be under 15 MB.");
+    }
+
+    const bitmap = await createImageBitmap(file);
+
+    try {
+        const maxSide = 1280;
+        const scale = Math.min(
+            1,
+            maxSide / Math.max(bitmap.width, bitmap.height)
+        );
+
+        const canvas = document.createElement("canvas");
+
+        canvas.width = Math.max(
+            1,
+            Math.round(bitmap.width * scale)
+        );
+
+        canvas.height = Math.max(
+            1,
+            Math.round(bitmap.height * scale)
+        );
+
+        const ctx = canvas.getContext("2d");
+
+        if (!ctx) {
+            throw new Error("Image processing unavailable.");
+        }
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(
+            bitmap,
+            0,
+            0,
+            canvas.width,
+            canvas.height
+        );
+
+        return await new Promise((resolve, reject) => {
+            canvas.toBlob(
+                blob => blob
+                    ? resolve(blob)
+                    : reject(new Error("Compression failed.")),
+                "image/jpeg",
+                0.75
+            );
+        });
+
+    } finally {
+        bitmap.close();
+    }
+}
+
+/* PHOTO PREVIEW */
+
+function clearPreviewUrls() {
+    previewUrls.forEach(url => URL.revokeObjectURL(url));
+    previewUrls = [];
+}
+
+function renderPhotoPreview() {
+    clearPreviewUrls();
+    photoPreview.replaceChildren();
+
+    photoCount.textContent =
+        selectedPhotos.length + " / 3 photos selected";
+
+    selectedPhotos.forEach((photo, index) => {
+        const item = document.createElement("div");
+        item.className = "photo-item";
+
+        const image = document.createElement("img");
+        const url = URL.createObjectURL(photo);
+
+        previewUrls.push(url);
+
+        image.src = url;
+        image.alt = "Selected photo " + (index + 1);
+
+        image.addEventListener("click", () => {
+            openViewer(photo);
+        });
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "photo-remove";
+        remove.textContent = "×";
+        remove.setAttribute(
+            "aria-label",
+            "Remove photo " + (index + 1)
+        );
+
+        remove.addEventListener("click", () => {
+            selectedPhotos.splice(index, 1);
+            renderPhotoPreview();
+        });
+
+        item.append(image, remove);
+        photoPreview.appendChild(item);
+    });
+}
+
+photoInput.addEventListener("change", async function() {
+    const files = Array.from(photoInput.files);
+    photoInput.value = "";
+
+    if (selectedPhotos.length + files.length > MAX_PHOTOS) {
+        alert("Maximum 3 photos allowed per note.");
+        return;
+    }
+
+    const session = editorSession;
+
+    for (const file of files) {
+        try {
+            const compressed = await compressPhoto(file);
+
+            if (session !== editorSession || !unlocked) {
+                return;
+            }
+
+            selectedPhotos.push(compressed);
+            renderPhotoPreview();
+
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+});
+
+/* PHOTO VIEWER */
+
+function openViewer(photo) {
+    if (viewerUrl) {
+        URL.revokeObjectURL(viewerUrl);
+    }
+
+    viewerUrl = URL.createObjectURL(photo);
+    viewerImage.src = viewerUrl;
+    photoViewer.hidden = false;
+}
+
+function closeViewer() {
+    photoViewer.hidden = true;
+    viewerImage.removeAttribute("src");
+
+    if (viewerUrl) {
+        URL.revokeObjectURL(viewerUrl);
+        viewerUrl = null;
+    }
+}
+
+$("closeViewer").addEventListener("click", closeViewer);
+
+photoViewer.addEventListener("click", event => {
+    if (event.target === photoViewer) {
+        closeViewer();
+    }
+});
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !photoViewer.hidden) {
+        closeViewer();
+    }
+});
+
 /* LOGIN SECURITY */
 
 function getLoginStage() {
-
-    return localStorage.getItem(
-        LOGIN_STAGE_KEY
-    ) || "initial";
+    return localStorage.getItem(LOGIN_STAGE_KEY) || "initial";
 }
 
 function getAttempts() {
-
     const value = Number(
         localStorage.getItem(ATTEMPT_KEY) || 0
     );
@@ -843,20 +1175,16 @@ function getAttempts() {
 }
 
 function resetLoginSecurity() {
-
     localStorage.removeItem(ATTEMPT_KEY);
     localStorage.removeItem(LOCK_UNTIL_KEY);
     localStorage.removeItem(LOGIN_STAGE_KEY);
 
     clearInterval(loginTimer);
-
     loginTimer = null;
 }
 
 function updateLoginSecurity() {
-
     clearInterval(loginTimer);
-
     loginTimer = null;
 
     const stage = getLoginStage();
@@ -870,21 +1198,15 @@ function updateLoginSecurity() {
         Math.ceil((lockUntil - Date.now()) / 1000)
     );
 
-    /* PERMANENT PIN LOCK UNTIL RECOVERY */
-
     if (stage === "recovery") {
-
         pinInput.disabled = true;
         unlockButton.disabled = true;
 
         lockCountdown.hidden = false;
-
         lockCountdown.textContent =
-            "🔒 Too many incorrect attempts. " +
-            "Use Forgot PIN.";
+            "🔒 Too many incorrect attempts. Use Forgot PIN.";
 
-        attemptInfo.textContent =
-            "PIN login is disabled.";
+        attemptInfo.textContent = "PIN login is disabled.";
 
         forgotPinButton.hidden =
             localStorage.getItem(RECOVERY_KEY) === null;
@@ -892,86 +1214,48 @@ function updateLoginSecurity() {
         return;
     }
 
-    /* 30 SECOND LOCKOUT */
-
     if (stage === "waiting" && remaining > 0) {
-
         pinInput.disabled = true;
         unlockButton.disabled = true;
 
         lockCountdown.hidden = false;
-
         attemptInfo.textContent =
             "4 incorrect attempts. Please wait.";
 
         function showCountdown() {
-
             const seconds = Math.max(
                 0,
-                Math.ceil(
-                    (lockUntil - Date.now()) / 1000
-                )
+                Math.ceil((lockUntil - Date.now()) / 1000)
             );
 
             if (seconds <= 0) {
-
                 clearInterval(loginTimer);
                 loginTimer = null;
 
-                localStorage.removeItem(
-                    LOCK_UNTIL_KEY
-                );
-
-                localStorage.setItem(
-                    LOGIN_STAGE_KEY,
-                    "final"
-                );
-
-                localStorage.setItem(
-                    ATTEMPT_KEY,
-                    "0"
-                );
+                localStorage.removeItem(LOCK_UNTIL_KEY);
+                localStorage.setItem(LOGIN_STAGE_KEY, "final");
+                localStorage.setItem(ATTEMPT_KEY, "0");
 
                 updateLoginSecurity();
 
                 lockMessage.textContent =
                     "You have 2 attempts remaining.";
-
                 return;
             }
 
             lockCountdown.textContent =
-                "🔒 Try again in " +
-                seconds + " seconds";
+                "🔒 Try again in " + seconds + " seconds";
         }
 
         showCountdown();
-
-        loginTimer = setInterval(
-            showCountdown,
-            250
-        );
-
+        loginTimer = setInterval(showCountdown, 250);
         return;
     }
 
-    /* COUNTDOWN FINISHED */
-
     if (stage === "waiting") {
-
-        localStorage.removeItem(
-            LOCK_UNTIL_KEY
-        );
-
-        localStorage.setItem(
-            LOGIN_STAGE_KEY,
-            "final"
-        );
-
-        localStorage.setItem(
-            ATTEMPT_KEY,
-            "0"
-        );
+        localStorage.removeItem(LOCK_UNTIL_KEY);
+        localStorage.setItem(LOGIN_STAGE_KEY, "final");
+        localStorage.setItem(ATTEMPT_KEY, "0");
     }
 
     pinInput.disabled = false;
@@ -980,46 +1264,25 @@ function updateLoginSecurity() {
     lockCountdown.hidden = true;
     lockCountdown.textContent = "";
 
-    const currentStage = getLoginStage();
-    const attempts = getAttempts();
-
-    const allowed =
-        currentStage === "final" ? 2 : 4;
+    const allowed = getLoginStage() === "final" ? 2 : 4;
 
     attemptInfo.textContent =
-        Math.max(0, allowed - attempts) +
+        Math.max(0, allowed - getAttempts()) +
         " PIN attempts remaining";
 }
 
-/* WRONG PIN */
-
 function handleWrongPin() {
-
-    // VIBRATE PHONE ON EVERY WRONG PIN
     vibrateWrongPin();
 
     const stage = getLoginStage();
-
     const attempts = getAttempts() + 1;
 
-    localStorage.setItem(
-        ATTEMPT_KEY,
-        String(attempts)
-    );
-
+    localStorage.setItem(ATTEMPT_KEY, String(attempts));
     pinInput.value = "";
 
-    /* FIRST FOUR ATTEMPTS */
-
     if (stage === "initial") {
-
         if (attempts >= 4) {
-
-            localStorage.setItem(
-                LOGIN_STAGE_KEY,
-                "waiting"
-            );
-
+            localStorage.setItem(LOGIN_STAGE_KEY, "waiting");
             localStorage.setItem(
                 LOCK_UNTIL_KEY,
                 String(Date.now() + 30000)
@@ -1027,33 +1290,16 @@ function handleWrongPin() {
 
             lockMessage.textContent =
                 "❌ 4 incorrect attempts.";
-
         } else {
-
-            lockMessage.textContent =
-                "❌ Incorrect PIN.";
+            lockMessage.textContent = "❌ Incorrect PIN.";
         }
 
-    }
-
-    /* FINAL TWO ATTEMPTS */
-
-    else if (stage === "final") {
-
+    } else if (stage === "final") {
         if (attempts >= 2) {
-
-            localStorage.setItem(
-                LOGIN_STAGE_KEY,
-                "recovery"
-            );
-
-            lockMessage.textContent =
-                "❌ PIN login disabled.";
-
+            localStorage.setItem(LOGIN_STAGE_KEY, "recovery");
+            lockMessage.textContent = "❌ PIN login disabled.";
         } else {
-
-            lockMessage.textContent =
-                "❌ Incorrect PIN.";
+            lockMessage.textContent = "❌ Incorrect PIN.";
         }
     }
 
@@ -1063,72 +1309,45 @@ function handleWrongPin() {
 /* LOCK SCREEN */
 
 function updateForgotButton() {
-
-    const hasPin =
-        localStorage.getItem(PIN_KEY) !== null;
-
+    const hasPin = localStorage.getItem(PIN_KEY) !== null;
     const hasRecovery =
         localStorage.getItem(RECOVERY_KEY) !== null;
 
-    forgotPinButton.hidden =
-        !(hasPin && hasRecovery);
+    forgotPinButton.hidden = !(hasPin && hasRecovery);
 }
 
 function refreshLockScreen() {
-
-    const hasPin =
-        localStorage.getItem(PIN_KEY) !== null;
+    const hasPin = localStorage.getItem(PIN_KEY) !== null;
 
     pinInput.value = "";
-
     lockMessage.textContent = "";
 
     if (!hasPin) {
-
         setupStage = 0;
-
-        lockTitle.textContent =
-            "Create Your PIN";
-
+        lockTitle.textContent = "Create Your PIN";
         lockHint.textContent =
             "Choose your personal 4-digit PIN";
-
-        unlockButton.textContent =
-            "Continue";
-
+        unlockButton.textContent = "Continue";
     } else {
-
-        lockTitle.textContent =
-            "Welcome Back";
-
-        lockHint.textContent =
-            "Enter your 4-digit PIN";
-
-        unlockButton.textContent =
-            "🔓 Unlock Notes";
+        lockTitle.textContent = "Welcome Back";
+        lockHint.textContent = "Enter your 4-digit PIN";
+        unlockButton.textContent = "🔓 Unlock Notes";
     }
 
     updateForgotButton();
 
     if (hasPin) {
-
         updateLoginSecurity();
-
     } else {
-
         pinInput.disabled = false;
         unlockButton.disabled = false;
-
         lockCountdown.hidden = true;
-
         attemptInfo.textContent = "";
     }
 }
 
 function openNotes() {
-
     unlocked = true;
-
     notes = readNotes();
 
     lockScreen.hidden = true;
@@ -1142,14 +1361,18 @@ function openNotes() {
 }
 
 function lockNotes() {
-
     unlocked = false;
-
     notes = [];
     editingId = null;
+    editorSession++;
+    renderSession++;
 
     noteTitle.value = "";
     noteText.value = "";
+    selectedPhotos = [];
+
+    clearPreviewUrls();
+    closeViewer();
 
     notesScreen.hidden = true;
     recoveryScreen.hidden = true;
@@ -1160,164 +1383,89 @@ function lockNotes() {
 
 /* PIN LOGIN */
 
-pinForm.addEventListener(
-    "submit",
-    function(event) {
+pinForm.addEventListener("submit", function(event) {
+    event.preventDefault();
 
-        event.preventDefault();
+    const savedPin = localStorage.getItem(PIN_KEY);
 
-        const savedPin =
-            localStorage.getItem(PIN_KEY);
+    if (savedPin !== null) {
+        updateLoginSecurity();
 
-        if (savedPin !== null) {
-
-            updateLoginSecurity();
-
-            if (pinInput.disabled) {
-                return;
-            }
-        }
-
-        const pin = pinInput.value.trim();
-
-        if (!/^[0-9]{4}$/.test(pin)) {
-
-            lockMessage.textContent =
-                "Enter exactly 4 digits.";
-
-            return;
-        }
-
-        /* FIRST TIME PIN SETUP */
-
-        if (savedPin === null) {
-
-            if (setupStage === 0) {
-
-                firstPin = pin;
-                setupStage = 1;
-
-                pinInput.value = "";
-
-                lockTitle.textContent =
-                    "Confirm PIN";
-
-                lockHint.textContent =
-                    "Enter the same PIN again";
-
-                unlockButton.textContent =
-                    "Create PIN";
-
-                return;
-            }
-
-            if (pin !== firstPin) {
-
-                lockMessage.textContent =
-                    "PIN does not match.";
-
-                pinInput.value = "";
-
-                return;
-            }
-
-            try {
-
-                localStorage.setItem(
-                    PIN_KEY,
-                    pin
-                );
-
-            } catch {
-
-                lockMessage.textContent =
-                    "Unable to save PIN.";
-
-                return;
-            }
-
-            firstPin = "";
-
-            resetLoginSecurity();
-
-            if (
-                localStorage.getItem(
-                    RECOVERY_KEY
-                ) === null
-            ) {
-
-                openRecovery("setup");
-
-            } else {
-
-                openNotes();
-            }
-
-            return;
-        }
-
-        /* CORRECT PIN */
-
-        if (pin === savedPin) {
-
-            resetLoginSecurity();
-
-            if (
-                localStorage.getItem(
-                    RECOVERY_KEY
-                ) === null
-            ) {
-
-                openRecovery("setup");
-
-            } else {
-
-                openNotes();
-            }
-
-        } else {
-
-            handleWrongPin();
-        }
+        if (pinInput.disabled) return;
     }
-);
+
+    const pin = pinInput.value.trim();
+
+    if (!/^[0-9]{4}$/.test(pin)) {
+        lockMessage.textContent = "Enter exactly 4 digits.";
+        return;
+    }
+
+    if (savedPin === null) {
+        if (setupStage === 0) {
+            firstPin = pin;
+            setupStage = 1;
+
+            pinInput.value = "";
+            lockTitle.textContent = "Confirm PIN";
+            lockHint.textContent = "Enter the same PIN again";
+            unlockButton.textContent = "Create PIN";
+            return;
+        }
+
+        if (pin !== firstPin) {
+            lockMessage.textContent = "PIN does not match.";
+            pinInput.value = "";
+            return;
+        }
+
+        try {
+            localStorage.setItem(PIN_KEY, pin);
+        } catch {
+            lockMessage.textContent = "Unable to save PIN.";
+            return;
+        }
+
+        firstPin = "";
+        resetLoginSecurity();
+
+        if (localStorage.getItem(RECOVERY_KEY) === null) {
+            openRecovery("setup");
+        } else {
+            openNotes();
+        }
+
+        return;
+    }
+
+    if (pin === savedPin) {
+        resetLoginSecurity();
+
+        if (localStorage.getItem(RECOVERY_KEY) === null) {
+            openRecovery("setup");
+        } else {
+            openNotes();
+        }
+    } else {
+        handleWrongPin();
+    }
+});
 
 /* SECURITY QUESTIONS */
 
 function normalizeAnswer(value) {
-
-    return value
-        .trim()
-        .toLowerCase()
-        .replace(/\s+/g, " ");
+    return value.trim().toLowerCase().replace(/\s+/g, " ");
 }
 
 function getRecoveryAnswers() {
-
     return [
-
-        normalizeAnswer(
-            document.getElementById(
-                "favoriteDate"
-            ).value
-        ),
-
-        normalizeAnswer(
-            document.getElementById(
-                "favoriteName"
-            ).value
-        ),
-
-        normalizeAnswer(
-            document.getElementById(
-                "favoriteHero"
-            ).value
-        )
+        normalizeAnswer($("favoriteDate").value),
+        normalizeAnswer($("favoriteName").value),
+        normalizeAnswer($("favoriteHero").value)
     ];
 }
 
 function openRecovery(mode) {
-
     recoveryMode = mode;
 
     lockScreen.hidden = true;
@@ -1325,19 +1473,11 @@ function openRecovery(mode) {
     recoveryScreen.hidden = false;
 
     recoveryForm.reset();
-
     recoveryMessage.textContent = "";
 
-    newPinFields.hidden =
-        mode !== "reset";
-
-    document.getElementById(
-        "newPin"
-    ).required = mode === "reset";
-
-    document.getElementById(
-        "confirmNewPin"
-    ).required = mode === "reset";
+    newPinFields.hidden = mode !== "reset";
+    $("newPin").required = mode === "reset";
+    $("confirmNewPin").required = mode === "reset";
 
     recoveryTitle.textContent =
         mode === "setup"
@@ -1356,288 +1496,237 @@ function openRecovery(mode) {
 }
 
 function closeRecovery() {
-
     recoveryScreen.hidden = true;
     lockScreen.hidden = false;
-
     refreshLockScreen();
 }
 
-forgotPinButton.addEventListener(
-    "click",
-    function() {
+forgotPinButton.addEventListener("click", () => {
+    openRecovery("reset");
+});
 
-        openRecovery("reset");
+$("recoveryCancel").addEventListener("click", closeRecovery);
+
+recoveryForm.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const answers = getRecoveryAnswers();
+
+    if (answers.some(answer => answer === "")) {
+        recoveryMessage.textContent =
+            "Please answer all three questions.";
+        return;
     }
-);
 
-document.getElementById(
-    "recoveryCancel"
-).addEventListener(
-    "click",
-    closeRecovery
-);
-
-recoveryForm.addEventListener(
-    "submit",
-    function(event) {
-
-        event.preventDefault();
-
-        const answers =
-            getRecoveryAnswers();
-
-        if (
-            answers.some(
-                answer => answer === ""
-            )
-        ) {
-
-            recoveryMessage.textContent =
-                "Please answer all three questions.";
-
-            return;
-        }
-
-        /* SAVE SECURITY ANSWERS */
-
-        if (recoveryMode === "setup") {
-
-            try {
-
-                localStorage.setItem(
-                    RECOVERY_KEY,
-                    JSON.stringify(answers)
-                );
-
-                openNotes();
-
-            } catch {
-
-                recoveryMessage.textContent =
-                    "Unable to save recovery answers.";
-            }
-
-            return;
-        }
-
-        /* VERIFY ANSWERS */
-
-        let savedAnswers;
-
+    if (recoveryMode === "setup") {
         try {
-
-            savedAnswers = JSON.parse(
-                localStorage.getItem(
-                    RECOVERY_KEY
-                )
-            );
-
-        } catch {
-
-            recoveryMessage.textContent =
-                "Recovery information unavailable.";
-
-            return;
-        }
-
-        if (
-            !Array.isArray(savedAnswers) ||
-            savedAnswers.length !== 3 ||
-            !answers.every(
-                (a, i) => a === savedAnswers[i]
-            )
-        ) {
-
-            recoveryMessage.textContent =
-                "❌ Incorrect security answers.";
-
-            return;
-        }
-
-        const newPin =
-            document.getElementById(
-                "newPin"
-            ).value;
-
-        const confirmPin =
-            document.getElementById(
-                "confirmNewPin"
-            ).value;
-
-        if (!/^[0-9]{4}$/.test(newPin)) {
-
-            recoveryMessage.textContent =
-                "Enter a valid 4-digit PIN.";
-
-            return;
-        }
-
-        if (newPin !== confirmPin) {
-
-            recoveryMessage.textContent =
-                "New PINs do not match.";
-
-            return;
-        }
-
-        try {
-
             localStorage.setItem(
-                PIN_KEY,
-                newPin
+                RECOVERY_KEY,
+                JSON.stringify(answers)
             );
 
-            resetLoginSecurity();
-
-            closeRecovery();
-
-            lockMessage.textContent =
-                "✅ PIN changed. Enter your new PIN.";
-
+            openNotes();
         } catch {
-
             recoveryMessage.textContent =
-                "Unable to save your new PIN.";
+                "Unable to save recovery answers.";
         }
-    }
-);
 
-/* NOTES EDITOR */
+        return;
+    }
+
+    let savedAnswers;
+
+    try {
+        savedAnswers = JSON.parse(
+            localStorage.getItem(RECOVERY_KEY)
+        );
+    } catch {
+        recoveryMessage.textContent =
+            "Recovery information unavailable.";
+        return;
+    }
+
+    if (
+        !Array.isArray(savedAnswers) ||
+        savedAnswers.length !== 3 ||
+        !answers.every((a, i) => a === savedAnswers[i])
+    ) {
+        recoveryMessage.textContent =
+            "❌ Incorrect security answers.";
+        return;
+    }
+
+    const newPin = $("newPin").value;
+    const confirmPin = $("confirmNewPin").value;
+
+    if (!/^[0-9]{4}$/.test(newPin)) {
+        recoveryMessage.textContent =
+            "Enter a valid 4-digit PIN.";
+        return;
+    }
+
+    if (newPin !== confirmPin) {
+        recoveryMessage.textContent =
+            "New PINs do not match.";
+        return;
+    }
+
+    try {
+        localStorage.setItem(PIN_KEY, newPin);
+        resetLoginSecurity();
+        closeRecovery();
+
+        lockMessage.textContent =
+            "✅ PIN changed. Enter your new PIN.";
+    } catch {
+        recoveryMessage.textContent =
+            "Unable to save your new PIN.";
+    }
+});
+
+/* NOTE EDITOR */
 
 function newNote() {
-
+    editorSession++;
     editingId = null;
 
     noteTitle.value = "";
     noteText.value = "";
     noteColor.value = "yellow";
 
-    document.getElementById(
-        "editorTitle"
-    ).textContent = "New Note";
+    selectedPhotos = [];
+    photoInput.value = "";
 
+    renderPhotoPreview();
+
+    $("editorTitle").textContent = "New Note";
     editor.hidden = false;
-
     noteTitle.focus();
 }
 
-function editNote(id) {
-
-    const note =
-        notes.find(n => n.id === id);
-
+async function editNote(id) {
+    const note = notes.find(n => n.id === id);
     if (!note) return;
 
-    editingId = id;
+    const session = ++editorSession;
 
+    editingId = id;
     noteTitle.value = note.title;
     noteText.value = note.text;
     noteColor.value = note.color;
 
-    document.getElementById(
-        "editorTitle"
-    ).textContent = "Edit Note";
+    selectedPhotos = [];
+    photoInput.value = "";
+    renderPhotoPreview();
 
+    $("editorTitle").textContent = "Edit Note";
     editor.hidden = false;
 
-    editor.scrollIntoView({
-        behavior: "smooth"
-    });
+    try {
+        const photos = await getPhotosForNote(id);
+
+        if (session !== editorSession || !unlocked) return;
+
+        selectedPhotos = photos.slice(0, MAX_PHOTOS);
+        renderPhotoPreview();
+    } catch {
+        showStatus("Unable to load attached photos.");
+    }
+
+    editor.scrollIntoView({ behavior: "smooth" });
 }
 
-function saveCurrentNote() {
+async function saveCurrentNote() {
+    if (!unlocked || saving) return;
 
-    if (!unlocked) return;
-
-    const title =
-        noteTitle.value.trim();
-
-    const text =
-        noteText.value.trim();
-
-    const color =
-        noteColor.value;
+    const title = noteTitle.value.trim();
+    const text = noteText.value.trim();
+    const color = noteColor.value;
 
     if (!title && !text) {
-
-        showStatus(
-            "Please write a note first."
-        );
-
+        showStatus("Please write a note first.");
         return;
     }
 
-    const now =
-        new Date().toISOString();
+    if (selectedPhotos.length > MAX_PHOTOS) {
+        showStatus("Maximum 3 photos allowed.");
+        return;
+    }
 
-    if (editingId !== null) {
+    saving = true;
+    $("saveButton").disabled = true;
 
-        const note =
-            notes.find(
-                n => n.id === editingId
-            );
+    const previousNotes = JSON.stringify(notes);
+    const now = new Date().toISOString();
 
-        if (note) {
+    let noteId = editingId;
 
-            note.title =
-                title || "Untitled Note";
+    try {
+        if (editingId !== null) {
+            const note = notes.find(n => n.id === editingId);
 
+            if (!note) throw new Error("Note not found.");
+
+            note.title = title || "Untitled Note";
             note.text = text;
             note.color = color;
             note.updated = now;
+
+        } else {
+            noteId = crypto.randomUUID
+                ? crypto.randomUUID()
+                : String(Date.now()) + Math.random();
+
+            notes.unshift({
+                id: noteId,
+                title: title || "Untitled Note",
+                text,
+                color,
+                updated: now
+            });
         }
 
-    } else {
+        await savePhotosForNote(noteId, selectedPhotos);
 
-        notes.unshift({
+        if (!saveNotes()) {
+            throw new Error("Unable to save note text.");
+        }
 
-            id:
-                window.crypto &&
-                crypto.randomUUID
-                    ? crypto.randomUUID()
-                    : String(Date.now()) +
-                      Math.random(),
-
-            title:
-                title || "Untitled Note",
-
-            text: text,
-
-            color: color,
-
-            updated: now
-        });
-    }
-
-    if (saveNotes()) {
-
+        editorSession++;
         editor.hidden = true;
         editingId = null;
+        selectedPhotos = [];
+        clearPreviewUrls();
 
         renderNotes();
+        showStatus("✅ Note and photos saved.");
+
+    } catch (error) {
+        notes = JSON.parse(previousNotes);
+        showStatus("❌ " + error.message);
+
+    } finally {
+        saving = false;
+        $("saveButton").disabled = false;
     }
 }
 
-function deleteNote(id) {
-
-    if (!confirm(
-        "Delete this note?"
-    )) {
-        return;
-    }
+async function deleteNote(id) {
+    if (!confirm("Delete this note and its photos?")) return;
 
     const previousNotes = notes;
 
-    notes = notes.filter(
-        n => n.id !== id
-    );
+    notes = notes.filter(n => n.id !== id);
 
     if (!saveNotes()) {
-
         notes = previousNotes;
-
         return;
+    }
+
+    try {
+        await deletePhotosForNote(id);
+    } catch {
+        showStatus("Note deleted, but photo cleanup failed.");
     }
 
     renderNotes();
@@ -1646,431 +1735,274 @@ function deleteNote(id) {
 /* DISPLAY NOTES */
 
 function renderNotes() {
+    notesList.replaceChildren();
 
-    notesList.innerHTML = "";
+    const session = ++renderSession;
+    const query = search.value.trim().toLowerCase();
 
-    const query =
-        search.value
-            .trim()
-            .toLowerCase();
-
-    const filtered =
-        notes.filter(note =>
-
-            note.title
-                .toLowerCase()
-                .includes(query) ||
-
-            note.text
-                .toLowerCase()
-                .includes(query)
-        );
+    const filtered = notes.filter(note =>
+        note.title.toLowerCase().includes(query) ||
+        note.text.toLowerCase().includes(query)
+    );
 
     if (filtered.length === 0) {
-
-        const empty =
-            document.createElement("p");
+        const empty = document.createElement("p");
 
         empty.textContent = query
             ? "No matching notes found."
             : "No notes yet. Create your first note!";
 
         notesList.appendChild(empty);
-
         return;
     }
 
     filtered.forEach(note => {
+        const card = document.createElement("article");
 
-        const card =
-            document.createElement("article");
+        card.className = "note color-" +
+            (colors.includes(note.color)
+                ? note.color
+                : "yellow");
 
-        card.className =
-            "note color-" +
-            (
-                colors.includes(note.color)
-                    ? note.color
-                    : "yellow"
-            );
+        const heading = document.createElement("h3");
+        heading.textContent = note.title;
 
-        const heading =
-            document.createElement("h3");
+        const content = document.createElement("p");
+        content.textContent = note.text;
 
-        heading.textContent =
-            note.title;
+        const date = document.createElement("small");
+        const parsed = new Date(note.updated);
 
-        const content =
-            document.createElement("p");
+        date.textContent = Number.isNaN(parsed.getTime())
+            ? ""
+            : "Updated: " + parsed.toLocaleString();
 
-        content.textContent =
-            note.text;
+        const photoContainer = document.createElement("div");
+        photoContainer.className = "saved-photos";
 
-        const date =
-            document.createElement("small");
+        const actions = document.createElement("div");
+        actions.className = "note-actions";
 
-        const parsed =
-            new Date(note.updated);
-
-        date.textContent =
-            Number.isNaN(parsed.getTime())
-                ? ""
-                : "Updated: " +
-                  parsed.toLocaleString();
-
-        const actions =
-            document.createElement("div");
-
-        actions.className =
-            "note-actions";
-
-        const edit =
-            document.createElement("button");
-
+        const edit = document.createElement("button");
         edit.type = "button";
         edit.textContent = "✏️ Edit";
+        edit.addEventListener("click", () => editNote(note.id));
 
-        edit.addEventListener(
-            "click",
-            () => editNote(note.id)
-        );
-
-        const del =
-            document.createElement("button");
-
+        const del = document.createElement("button");
         del.type = "button";
         del.className = "danger";
         del.textContent = "🗑️ Delete";
-
-        del.addEventListener(
-            "click",
-            () => deleteNote(note.id)
-        );
+        del.addEventListener("click", () => deleteNote(note.id));
 
         actions.append(edit, del);
 
         card.append(
             heading,
             content,
+            photoContainer,
             date,
             actions
         );
 
         notesList.appendChild(card);
+
+        getPhotosForNote(note.id).then(photos => {
+            if (session !== renderSession || !unlocked) return;
+
+            photos.forEach((photo, index) => {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "saved-photo";
+
+                const image = document.createElement("img");
+                const url = URL.createObjectURL(photo);
+
+                image.src = url;
+                image.alt = "Photo " + (index + 1);
+
+                image.onload = () => URL.revokeObjectURL(url);
+
+                button.addEventListener("click", () => {
+                    openViewer(photo);
+                });
+
+                button.appendChild(image);
+                photoContainer.appendChild(button);
+            });
+
+        }).catch(() => {
+            if (session === renderSession && unlocked) {
+                photoContainer.textContent =
+                    "Unable to load photos.";
+            }
+        });
     });
 }
 
-/* BACKUP */
+/* EXISTING TEXT BACKUP */
 
-document.getElementById(
-    "exportButton"
-).addEventListener(
-    "click",
-    function() {
+$("exportButton").addEventListener("click", function() {
+    const blob = new Blob(
+        [JSON.stringify(notes, null, 2)],
+        { type: "application/json" }
+    );
 
-        const blob = new Blob(
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
 
-            [
-                JSON.stringify(
-                    notes,
-                    null,
-                    2
-                )
-            ],
+    link.href = url;
+    link.download = "my-notes-backup.json";
+    link.click();
 
-            {
-                type: "application/json"
-            }
-        );
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-        const url =
-            URL.createObjectURL(blob);
+    showStatus("Text notes backup downloaded.");
+});
 
-        const link =
-            document.createElement("a");
+/* EXISTING TEXT RESTORE */
 
-        link.href = url;
+$("importButton").addEventListener("click", function() {
+    $("importFile").click();
+});
 
-        link.download =
-            "my-notes-backup.json";
+$("importFile").addEventListener("change", async function(event) {
+    const file = event.target.files[0];
+    if (!file) return;
 
-        link.click();
-
-        setTimeout(
-            () => URL.revokeObjectURL(url),
-            1000
-        );
-
-        showStatus(
-            "Backup downloaded"
-        );
-    }
-);
-
-/* RESTORE */
-
-document.getElementById(
-    "importButton"
-).addEventListener(
-    "click",
-    function() {
-
-        document.getElementById(
-            "importFile"
-        ).click();
-    }
-);
-
-document.getElementById(
-    "importFile"
-).addEventListener(
-    "change",
-    async function(event) {
-
-        const file =
-            event.target.files[0];
-
-        if (!file) return;
-
-        try {
-
-            if (
-                file.size >
-                5 * 1024 * 1024
-            ) {
-
-                throw new Error(
-                    "Backup too large."
-                );
-            }
-
-            const data =
-                JSON.parse(
-                    await file.text()
-                );
-
-            if (
-                !Array.isArray(data) ||
-                data.length > 10000
-            ) {
-
-                throw new Error(
-                    "Invalid backup file."
-                );
-            }
-
-            const restored =
-                data.map(n => {
-
-                    if (
-                        !n ||
-                        typeof n.title !== "string" ||
-                        typeof n.text !== "string"
-                    ) {
-
-                        throw new Error(
-                            "Invalid note."
-                        );
-                    }
-
-                    return {
-
-                        id:
-                            window.crypto &&
-                            crypto.randomUUID
-                                ? crypto.randomUUID()
-                                : String(Date.now()) +
-                                  Math.random(),
-
-                        title:
-                            n.title.slice(0, 100),
-
-                        text:
-                            n.text.slice(0, 100000),
-
-                        color:
-                            colors.includes(n.color)
-                                ? n.color
-                                : "yellow",
-
-                        updated:
-                            new Date().toISOString()
-                    };
-                });
-
-            if (!confirm(
-                "Restore backup? Existing notes will be replaced."
-            )) return;
-
-            const previous = notes;
-
-            notes = restored;
-
-            if (!saveNotes()) {
-
-                notes = previous;
-
-                return;
-            }
-
-            renderNotes();
-
-            showStatus(
-                "✅ Backup restored"
-            );
-
-        } catch (error) {
-
-            showStatus(
-                "❌ " + error.message
-            );
-
-        } finally {
-
-            event.target.value = "";
+    try {
+        if (file.size > 5 * 1024 * 1024) {
+            throw new Error("Backup too large.");
         }
+
+        const data = JSON.parse(await file.text());
+
+        if (!Array.isArray(data) || data.length > 10000) {
+            throw new Error("Invalid backup file.");
+        }
+
+        const restored = data.map(n => {
+            if (
+                !n ||
+                typeof n.title !== "string" ||
+                typeof n.text !== "string"
+            ) {
+                throw new Error("Invalid note.");
+            }
+
+            return {
+                id: crypto.randomUUID
+                    ? crypto.randomUUID()
+                    : String(Date.now()) + Math.random(),
+
+                title: n.title.slice(0, 100),
+                text: n.text.slice(0, 100000),
+
+                color: colors.includes(n.color)
+                    ? n.color
+                    : "yellow",
+
+                updated: new Date().toISOString()
+            };
+        });
+
+        if (!confirm(
+            "Restore text backup? Existing notes will be replaced."
+        )) return;
+
+        const previous = notes;
+        notes = restored;
+
+        if (!saveNotes()) {
+            notes = previous;
+            return;
+        }
+
+        renderNotes();
+        showStatus("✅ Text backup restored.");
+
+    } catch (error) {
+        showStatus("❌ " + error.message);
+    } finally {
+        event.target.value = "";
     }
-);
+});
 
 /* BUTTON EVENTS */
 
-document.getElementById(
-    "newNoteButton"
-).addEventListener(
-    "click",
-    newNote
-);
+$("newNoteButton").addEventListener("click", newNote);
+$("saveButton").addEventListener("click", saveCurrentNote);
 
-document.getElementById(
-    "saveButton"
-).addEventListener(
-    "click",
-    saveCurrentNote
-);
+$("cancelButton").addEventListener("click", function() {
+    editorSession++;
+    editor.hidden = true;
+    editingId = null;
+    selectedPhotos = [];
+    clearPreviewUrls();
+});
 
-document.getElementById(
-    "cancelButton"
-).addEventListener(
-    "click",
-    function() {
+$("lockButton").addEventListener("click", lockNotes);
 
-        editor.hidden = true;
-        editingId = null;
-    }
-);
-
-document.getElementById(
-    "lockButton"
-).addEventListener(
-    "click",
-    lockNotes
-);
-
-search.addEventListener(
-    "input",
-    renderNotes
-);
+search.addEventListener("input", renderNotes);
 
 /* LIGHT / DARK MODE */
 
-const themeButton =
-    document.getElementById(
-        "themeButton"
-    );
+const themeButton = $("themeButton");
 
 function applyTheme(theme) {
-
     document.body.className =
-        theme === "light"
-            ? "light"
-            : "dark";
+        theme === "light" ? "light" : "dark";
 
     themeButton.textContent =
-        theme === "light"
-            ? "🌙 Dark"
-            : "☀️ Light";
+        theme === "light" ? "🌙 Dark" : "☀️ Light";
 
     try {
-
-        localStorage.setItem(
-            THEME_KEY,
-            theme
-        );
-
+        localStorage.setItem(THEME_KEY, theme);
     } catch {}
 }
 
-themeButton.addEventListener(
-    "click",
-    function() {
-
-        applyTheme(
-            document.body.classList.contains(
-                "light"
-            )
-                ? "dark"
-                : "light"
-        );
-    }
-);
+themeButton.addEventListener("click", function() {
+    applyTheme(
+        document.body.classList.contains("light")
+            ? "dark"
+            : "light"
+    );
+});
 
 try {
-
-    applyTheme(
-        localStorage.getItem(
-            THEME_KEY
-        ) || "dark"
-    );
-
+    applyTheme(localStorage.getItem(THEME_KEY) || "dark");
 } catch {
-
     applyTheme("dark");
 }
 
 /* LOCK WHEN APP GOES TO BACKGROUND */
 
-document.addEventListener(
-    "visibilitychange",
-    function() {
-
-        if (
-            document.hidden &&
-            unlocked
-        ) {
-
-            lockNotes();
-        }
+document.addEventListener("visibilitychange", function() {
+    if (document.hidden && unlocked) {
+        lockNotes();
     }
-);
+});
 
 /* START APP */
 
 refreshLockScreen();
 
 </script>
-<script>
 
-// REGISTER SERVICE WORKER
+<script>
+/* REGISTER SERVICE WORKER */
 
 if ("serviceWorker" in navigator) {
-
     window.addEventListener("load", function() {
-
         navigator.serviceWorker.register("./sw.js")
-
             .then(function() {
                 console.log("Offline mode ready");
             })
-
             .catch(function(error) {
-                console.log(
-                    "Service Worker Error:",
-                    error
-                );
+                console.log("Service Worker Error:", error);
             });
-
     });
 }
-
 </script>
+
 </body>
 </html>
