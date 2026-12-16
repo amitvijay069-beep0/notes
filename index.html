@@ -1,54 +1,1093 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Private Notes</title>
-<style>
-*{box-sizing:border-box}body{margin:0;padding:15px;background:#000;color:#fff;font:16px Arial,sans-serif}.app{max-width:520px;margin:15px auto;padding:20px;border:1px solid #555;border-radius:18px}h2,.designer{text-align:center}.designer{font-size:12px;color:#a5f3fc;font-style:italic}input,textarea,select{display:block;width:100%;margin:9px 0;padding:12px;border-radius:9px;border:1px solid #777;background:#181818;color:inherit;font:inherit}textarea{min-height:130px}button{border:1px solid #666;border-radius:9px;padding:11px;background:#242424;color:#fff;font-weight:bold;cursor:pointer}button:disabled{opacity:.5}.primary{background:#ffbf00;color:#172554;border-color:#ffbf00}.danger{background:#b91c1c;color:#fff}.full{width:100%;margin:10px 0}.row{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}.row button{flex:1;min-width:0}[hidden]{display:none!important}.message{color:#fbbf24;font-size:14px}.countdown{padding:14px;background:#451a03;border:1px solid #f59e0b;border-radius:10px}.pin{text-align:center;font-size:26px;letter-spacing:8px}.note{margin:12px 0;padding:15px;border-radius:12px;color:#172033;overflow-wrap:anywhere}.note p{white-space:pre-wrap}.note small{display:block;margin:8px 0}.red{background:#fecaca}.blue{background:#bfdbfe}.green{background:#bbf7d0}.yellow{background:#fef08a}.purple{background:#e9d5ff}.note button{background:#fff;color:#172554}.note button.danger{background:#b91c1c;color:#fff}.editor{padding:12px;border:1px solid #555;border-radius:12px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.thumb{position:relative;min-width:0}.thumb img{width:100%;height:88px;object-fit:cover;border-radius:8px}.thumb button{position:absolute;right:0;top:0;background:#b91c1c;color:#fff;padding:3px 8px}.attachment{padding:8px;border:1px solid #888;border-radius:8px;margin:6px 0;overflow-wrap:anywhere}.attachment button{margin:3px}.viewer{position:fixed;inset:0;background:#000f;z-index:20;display:flex;align-items:center;justify-content:center;padding:12px}.viewer img{max-width:100%;max-height:85vh;object-fit:contain}.viewer button{position:absolute;right:12px;top:12px;background:#ffbf00;color:#000}body.light{background:#eaf0ff;color:#152b64}.light .app{background:#fff}.light input,.light textarea,.light select{background:#fff;color:#152b64}.light .editor{border-color:#aaa}label{display:block;margin-top:12px;font-weight:bold}button:focus-visible,input:focus-visible{outline:3px solid #67e8f9;outline-offset:2px}
-</style></head><body><main class="app"><h2>📝 My Private Notes</h2><p class="designer">Designed by: bth_Anurag</p>
-<section id="lockScreen"><h3 id="lockTitle">Enter PIN</h3><p id="lockHint">Enter your 4-digit PIN</p><form id="pinForm"><input id="pin" class="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required placeholder="••••"><button id="unlockButton" class="primary full">Unlock</button></form><button type="button" id="forgotPinButton" class="full" hidden>🔑 Forgot PIN?</button><p id="lockMessage" class="message" aria-live="polite"></p><div id="lockCountdown" class="countdown" hidden aria-live="polite"></div><p id="attemptInfo"></p></section>
-<section id="recoveryScreen" hidden><h3 id="recoveryTitle">Security Questions</h3><p id="recoveryHint"></p><form id="recoveryForm"><label for="favoriteDate">Favourite date</label><input id="favoriteDate" required><label for="favoriteName">Favourite name</label><input id="favoriteName" required><label for="favoriteHero">Favourite superhero</label><input id="favoriteHero" required><div id="newPinFields" hidden><label for="newPin">New 4-digit PIN</label><input id="newPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4"><label for="confirmNewPin">Confirm PIN</label><input id="confirmNewPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4"></div><button id="recoverySubmit" class="primary full">Continue</button><button type="button" id="recoveryCancel" class="full">← Back</button></form><p id="recoveryMessage" class="message"></p></section>
-<section id="notesScreen" hidden><div class="row"><strong style="flex:2">📚 My Notes</strong><button type="button" id="themeButton">☀️ Light</button><button type="button" id="lockButton">🔒 Lock</button></div><input id="search" type="search" placeholder="🔍 Search notes"><button type="button" id="newNoteButton" class="primary full">+ Create New Note</button>
-<div id="editor" class="editor" hidden><h3 id="editorTitle">New Note</h3><label for="noteTitle">Note Title</label><input id="noteTitle" maxlength="100" placeholder="Train Timing"><label for="noteText">Write Your Note</label><textarea id="noteText" placeholder="Write here..."></textarea><label for="noteColor">Note Colour</label><select id="noteColor"><option value="yellow">🟡 Yellow</option><option value="red">🔴 Red</option><option value="blue">🔵 Blue</option><option value="green">🟢 Green</option><option value="purple">🟣 Purple</option></select><label for="photoInput">📷 Photos (maximum 3)</label><input id="photoInput" type="file" accept="image/*" multiple><div id="photoPreview" class="grid"></div><p id="photoCount"></p><label for="pdfInput">📄 PDFs (maximum 3, 5 MB each)</label><input id="pdfInput" type="file" accept=".pdf,application/pdf" multiple><div id="pdfPreview"></div><p id="pdfCount"></p><div class="row"><button type="button" id="saveButton" class="primary">💾 Save</button><button type="button" id="cancelButton">Cancel</button></div></div>
-<div id="notesList"></div><div class="row"><button type="button" id="exportButton">📥 Full Backup</button><button type="button" id="importButton">📤 Restore</button></div><input id="importFile" type="file" accept=".json,application/json" hidden><p id="status" class="message" aria-live="polite"></p><p style="font-size:12px">Notes and attachments stay on this device. Keep a separate backup.</p></section></main><div id="photoViewer" class="viewer" hidden role="dialog" aria-label="Photo viewer"><button type="button" id="closeViewer">✕</button><img id="viewerImage" alt="Note photo"></div>
-<script>
-'use strict';
-const $=id=>document.getElementById(id);
-const PIN_KEY='anurag_notes_pin',NOTES_KEY='anurag_personal_notes',THEME_KEY='anurag_notes_theme',RECOVERY_KEY='anurag_notes_recovery',ATTEMPT_KEY='anurag_login_attempts',LOCK_UNTIL_KEY='anurag_lock_until',LOGIN_STAGE_KEY='anurag_login_stage';
-const DB_NAME='anurag_notes_photos',STORE='attachments';const colors=['yellow','red','blue','green','purple'];
-let notes=[],editingId=null,unlocked=false,setupStage=0,firstPin='',recoveryMode='setup',loginTimer=null,selectedPhotos=[],selectedPdfs=[],editorSession=0,renderSession=0,saving=false,previewUrls=[],displayUrls=[],viewerUrl=null,dbPromise=null;
-const status=$('status');function msg(t){status.textContent=t}function id(){return crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random()}
-function readNotes(){try{let a=JSON.parse(localStorage.getItem(NOTES_KEY)||'[]');return Array.isArray(a)?a:[]}catch{return []}}
-function saveNotes(){try{localStorage.setItem(NOTES_KEY,JSON.stringify(notes));return true}catch{msg('Storage unavailable or full');return false}}
-function openDB(){if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{const r=indexedDB.open(DB_NAME,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(STORE))r.result.createObjectStore(STORE)};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)}).catch(e=>{dbPromise=null;throw e});return dbPromise}
-async function getAttachments(key){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readonly');const r=tx.objectStore(STORE).get(key);r.onsuccess=()=>{const v=r.result;if(Array.isArray(v))resolve({photos:v,pdfs:[]});else resolve({photos:v?.photos||[],pdfs:v?.pdfs||[]})};r.onerror=()=>reject(r.error)})}
-async function putAttachments(key,value){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(value,key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)})}
-async function deleteAttachments(key){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)})}
-function vibrate(){try{navigator.vibrate?.([200,100,200])}catch{}}
-function stage(){return localStorage.getItem(LOGIN_STAGE_KEY)||'initial'}function attempts(){return Math.max(0,Number(localStorage.getItem(ATTEMPT_KEY)||0)||0)}function resetSecurity(){[ATTEMPT_KEY,LOCK_UNTIL_KEY,LOGIN_STAGE_KEY].forEach(k=>localStorage.removeItem(k));clearInterval(loginTimer)}
-function updateSecurity(){clearInterval(loginTimer);const s=stage(),end=Number(localStorage.getItem(LOCK_UNTIL_KEY)||0);if(s==='waiting'&&Date.now()>=end){localStorage.setItem(LOGIN_STAGE_KEY,'final');localStorage.setItem(ATTEMPT_KEY,'0');localStorage.removeItem(LOCK_UNTIL_KEY);return updateSecurity()}const blocked=s==='recovery'||s==='waiting';$('pin').disabled=blocked;$('unlockButton').disabled=blocked;$('lockCountdown').hidden=!blocked;$('attemptInfo').textContent=s==='recovery'?'PIN login disabled':s==='waiting'?'Please wait':`${Math.max(0,(s==='final'?2:4)-attempts())} attempts remaining`;
-if(s==='recovery')$('lockCountdown').textContent='🔒 Use Forgot PIN';if(s==='waiting'){const tick=()=>{const left=Math.max(0,Math.ceil((end-Date.now())/1000));$('lockCountdown').textContent=`🔒 Try again in ${left} seconds`;if(!left)updateSecurity()};tick();loginTimer=setInterval(tick,500)}}
-function wrongPin(){vibrate();const n=attempts()+1,s=stage();localStorage.setItem(ATTEMPT_KEY,String(n));$('pin').value='';$('lockMessage').textContent='❌ Incorrect PIN';if(s==='initial'&&n>=4){localStorage.setItem(LOGIN_STAGE_KEY,'waiting');localStorage.setItem(LOCK_UNTIL_KEY,String(Date.now()+30000))}else if(s==='final'&&n>=2)localStorage.setItem(LOGIN_STAGE_KEY,'recovery');updateSecurity()}
-function refreshLock(){const has=localStorage.getItem(PIN_KEY)!==null;$('pin').value='';$('lockMessage').textContent='';$('lockTitle').textContent=has?'Welcome Back':'Create Your PIN';$('lockHint').textContent=has?'Enter your 4-digit PIN':'Choose a 4-digit PIN';$('unlockButton').textContent=has?'🔓 Unlock Notes':'Continue';$('forgotPinButton').hidden=!(has&&localStorage.getItem(RECOVERY_KEY));if(has)updateSecurity();else{$('pin').disabled=false;$('unlockButton').disabled=false;$('lockCountdown').hidden=true;$('attemptInfo').textContent=''}}
-function openNotes(){unlocked=true;notes=readNotes();$('lockScreen').hidden=true;$('recoveryScreen').hidden=true;$('notesScreen').hidden=false;$('editor').hidden=true;$('search').value='';renderNotes()}
-function lockNotes(){unlocked=false;notes=[];editorSession++;renderSession++;editingId=null;selectedPhotos=[];selectedPdfs=[];clearUrls(previewUrls);clearUrls(displayUrls);closeViewer();$('notesScreen').hidden=true;$('recoveryScreen').hidden=true;$('lockScreen').hidden=false;refreshLock()}
-$('pinForm').addEventListener('submit',e=>{e.preventDefault();const saved=localStorage.getItem(PIN_KEY);if(saved!==null){updateSecurity();if($('pin').disabled)return}const pin=$('pin').value;if(!/^\d{4}$/.test(pin))return void($('lockMessage').textContent='Enter exactly 4 digits');if(saved===null){if(!setupStage){firstPin=pin;setupStage=1;$('pin').value='';$('lockTitle').textContent='Confirm PIN';$('unlockButton').textContent='Create PIN';return}if(pin!==firstPin)return void($('lockMessage').textContent='PINs do not match');localStorage.setItem(PIN_KEY,pin);firstPin='';resetSecurity();return localStorage.getItem(RECOVERY_KEY)?openNotes():openRecovery('setup')}if(pin===saved){resetSecurity();localStorage.getItem(RECOVERY_KEY)?openNotes():openRecovery('setup')}else wrongPin()});
-function answers(){return ['favoriteDate','favoriteName','favoriteHero'].map(x=>$(x).value.trim().toLowerCase().replace(/\s+/g,' '))}
-function openRecovery(mode){recoveryMode=mode;$('lockScreen').hidden=true;$('notesScreen').hidden=true;$('recoveryScreen').hidden=false;$('recoveryForm').reset();$('recoveryMessage').textContent='';$('newPinFields').hidden=mode!=='reset';$('newPin').required=$('confirmNewPin').required=mode==='reset';$('recoveryTitle').textContent=mode==='setup'?'Set Security Questions':'Recover PIN';$('recoveryHint').textContent=mode==='setup'?'Save your three answers':'Enter your saved answers';$('recoverySubmit').textContent=mode==='setup'?'Save Questions':'Verify and Reset PIN'}
-$('forgotPinButton').onclick=()=>openRecovery('reset');$('recoveryCancel').onclick=()=>{$('recoveryScreen').hidden=true;$('lockScreen').hidden=false;refreshLock()};$('recoveryForm').addEventListener('submit',e=>{e.preventDefault();const a=answers();if(a.some(x=>!x))return void($('recoveryMessage').textContent='Answer all questions');if(recoveryMode==='setup'){localStorage.setItem(RECOVERY_KEY,JSON.stringify(a));return openNotes()}let old;try{old=JSON.parse(localStorage.getItem(RECOVERY_KEY))}catch{}if(!Array.isArray(old)||!a.every((v,i)=>v===old[i]))return void($('recoveryMessage').textContent='Incorrect answers');const p=$('newPin').value;if(!/^\d{4}$/.test(p)||p!==$('confirmNewPin').value)return void($('recoveryMessage').textContent='Enter matching 4-digit PINs');localStorage.setItem(PIN_KEY,p);resetSecurity();$('recoveryCancel').click();$('lockMessage').textContent='PIN reset. Enter your new PIN.'});
-function clearUrls(arr){arr.forEach(u=>URL.revokeObjectURL(u));arr.length=0}
-async function compress(file){if(!file.type.startsWith('image/'))throw Error('Select an image');if(file.size>15*1024*1024)throw Error('Photo exceeds 15 MB');const bmp=await createImageBitmap(file);try{const scale=Math.min(1,1280/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(bmp.width*scale));c.height=Math.max(1,Math.round(bmp.height*scale));const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(bmp,0,0,c.width,c.height);return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(Error('Image compression failed')),'image/jpeg',.75))}finally{bmp.close()}}
-function openViewer(blob){closeViewer();viewerUrl=URL.createObjectURL(blob);$('viewerImage').src=viewerUrl;$('photoViewer').hidden=false}function closeViewer(){$('photoViewer').hidden=true;$('viewerImage').removeAttribute('src');if(viewerUrl)URL.revokeObjectURL(viewerUrl);viewerUrl=null}$('closeViewer').onclick=closeViewer;
-function renderPreview(){clearUrls(previewUrls);$('photoPreview').replaceChildren();$('pdfPreview').replaceChildren();$('photoCount').textContent=`${selectedPhotos.length}/3 photos`;$('pdfCount').textContent=`${selectedPdfs.length}/3 PDFs`;selectedPhotos.forEach((blob,i)=>{const box=document.createElement('div');box.className='thumb';const img=document.createElement('img'),url=URL.createObjectURL(blob);previewUrls.push(url);img.src=url;img.alt='Photo '+(i+1);img.onclick=()=>openViewer(blob);const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.onclick=()=>{selectedPhotos.splice(i,1);renderPreview()};box.append(img,remove);$('photoPreview').append(box)});selectedPdfs.forEach((file,i)=>{const row=document.createElement('div');row.className='attachment';const label=document.createElement('span');label.textContent='📄 '+file.name+' ';const view=document.createElement('button');view.type='button';view.textContent='Open';view.onclick=()=>openPdf(file);const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';remove.onclick=()=>{selectedPdfs.splice(i,1);renderPreview()};row.append(label,view,remove);$('pdfPreview').append(row)})}
-async function openPdf(file){const url=URL.createObjectURL(file);const tab=window.open(url,'_blank');if(!tab)msg('Allow pop-ups to open PDF');setTimeout(()=>URL.revokeObjectURL(url),120000)}
-$('photoInput').onchange=async e=>{const files=Array.from(e.target.files);e.target.value='';if(files.length+selectedPhotos.length>3)return alert('Maximum 3 photos');const session=editorSession;for(const file of files){try{const blob=await compress(file);if(session!==editorSession||!unlocked)return;selectedPhotos.push(blob);renderPreview()}catch(err){alert(err.message)}}};
-$('pdfInput').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';if(files.length+selectedPdfs.length>3)return alert('Maximum 3 PDFs');for(const f of files){if(f.size>5*1024*1024||!(f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf'))){alert('Only PDF files up to 5 MB');continue}selectedPdfs.push(f)}renderPreview()};
-function newNote(){editorSession++;editingId=null;$('noteTitle').value='';$('noteText').value='';$('noteColor').value='yellow';selectedPhotos=[];selectedPdfs=[];renderPreview();$('editorTitle').textContent='New Note';$('editor').hidden=false}
-async function editNote(key){const n=notes.find(x=>x.id===key);if(!n)return;const session=++editorSession;editingId=key;$('noteTitle').value=n.title;$('noteText').value=n.text;$('noteColor').value=n.color;selectedPhotos=[];selectedPdfs=[];renderPreview();$('editor').hidden=false;$('editorTitle').textContent='Edit Note';try{const a=await getAttachments(key);if(session!==editorSession||!unlocked)return;selectedPhotos=a.photos.slice(0,3);selectedPdfs=a.pdfs.slice(0,3);renderPreview()}catch{msg('Cannot load attachments')}}
-async function saveCurrentNote(){if(!unlocked||saving)return;const title=$('noteTitle').value.trim(),text=$('noteText').value.trim();if(!title&&!text)return msg('Write a note first');saving=true;$('saveButton').disabled=true;const previous=JSON.stringify(notes),key=editingId||id();let previousFiles;try{previousFiles=await getAttachments(key);await putAttachments(key,{photos:selectedPhotos,pdfs:selectedPdfs});const n=notes.find(x=>x.id===key);if(n){n.title=title||'Untitled Note';n.text=text;n.color=$('noteColor').value;n.updated=new Date().toISOString()}else notes.unshift({id:key,title:title||'Untitled Note',text,color:$('noteColor').value,updated:new Date().toISOString()});if(!saveNotes())throw Error('Cannot save text');editorSession++;$('editor').hidden=true;editingId=null;selectedPhotos=[];selectedPdfs=[];renderPreview();renderNotes();msg('✅ Note and attachments saved')}catch(err){notes=JSON.parse(previous);try{await putAttachments(key,previousFiles||{photos:[],pdfs:[]})}catch{}msg('❌ '+err.message)}finally{saving=false;$('saveButton').disabled=false}}
-async function deleteNote(key){if(!confirm('Delete note and all attachments?'))return;const previous=notes;notes=notes.filter(x=>x.id!==key);if(!saveNotes()){notes=previous;return}try{await deleteAttachments(key)}catch{msg('Photo cleanup failed')}renderNotes()}
-function renderNotes(){renderSession++;const session=renderSession;clearUrls(displayUrls);$('notesList').replaceChildren();const q=$('search').value.trim().toLowerCase(),filtered=notes.filter(n=>(n.title+' '+n.text).toLowerCase().includes(q));if(!filtered.length){$('notesList').textContent=q?'No matches':'No notes yet';return}filtered.forEach(n=>{const card=document.createElement('article');card.className='note '+(colors.includes(n.color)?n.color:'yellow');const h=document.createElement('h3');h.textContent=n.title;const p=document.createElement('p');p.textContent=n.text;const attachments=document.createElement('div');const small=document.createElement('small');small.textContent='Updated: '+new Date(n.updated).toLocaleString();const row=document.createElement('div');row.className='row';const edit=document.createElement('button');edit.textContent='✏️ Edit';edit.onclick=()=>editNote(n.id);const del=document.createElement('button');del.className='danger';del.textContent='🗑️ Delete';del.onclick=()=>deleteNote(n.id);row.append(edit,del);card.append(h,p,attachments,small,row);$('notesList').append(card);getAttachments(n.id).then(a=>{if(session!==renderSession||!unlocked)return;const grid=document.createElement('div');grid.className='grid';a.photos.forEach((blob,i)=>{const b=document.createElement('button');b.type='button';b.className='saved-photo';const img=document.createElement('img');img.style.cssText='width:100%;height:85px;object-fit:cover';const url=URL.createObjectURL(blob);displayUrls.push(url);img.src=url;img.alt='Photo '+(i+1);b.onclick=()=>openViewer(blob);b.append(img);grid.append(b)});attachments.append(grid);a.pdfs.forEach(f=>{const b=document.createElement('button');b.type='button';b.className='attachment';b.textContent='📄 '+f.name;b.onclick=()=>openPdf(f);attachments.append(b)})}).catch(()=>{attachments.textContent='Attachments unavailable'})})}
-function blobToDataURL(blob){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(blob)})}
-function dataURLtoBlob(data,name){if(typeof data!=='string'||!/^data:(image\/jpeg|image\/png|image\/webp|application\/pdf);base64,/.test(data))throw Error('Invalid attachment data');const [meta,b64]=data.split(',');const binary=atob(b64);if(binary.length>8*1024*1024)throw Error('Attachment too large');const bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);const blob=new Blob([bytes],{type:meta.slice(5,-7)});return name?new File([blob],name,{type:blob.type}):blob}
-$('exportButton').onclick=async()=>{try{msg('Preparing full backup...');const entries=[];for(const n of notes){const a=await getAttachments(n.id);entries.push({...n,attachments:{photos:await Promise.all(a.photos.map(blobToDataURL)),pdfs:await Promise.all(a.pdfs.map(async f=>({name:f.name||'document.pdf',data:await blobToDataURL(f)})))}})}const payload={format:'anurag-notes-full',version:1,exported:new Date().toISOString(),notes:entries};const url=URL.createObjectURL(new Blob([JSON.stringify(payload)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='my-private-notes-full-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);msg('✅ Full backup downloaded')}catch(e){msg('❌ Backup failed: '+e.message)}};
-$('importButton').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;try{if(file.size>80*1024*1024)throw Error('Backup too large');const parsed=JSON.parse(await file.text());const full=parsed?.format==='anurag-notes-full'&&Array.isArray(parsed.notes);const source=full?parsed.notes:parsed;if(!Array.isArray(source)||source.length>10000)throw Error('Invalid backup');const restored=[];const files=[];for(const n of source){if(!n||typeof n.title!=='string'||typeof n.text!=='string')throw Error('Invalid note');const key=id();restored.push({id:key,title:n.title.slice(0,100),text:n.text.slice(0,100000),color:colors.includes(n.color)?n.color:'yellow',updated:new Date().toISOString()});const photos=[],pdfs=[];if(full){const a=n.attachments||{};if((a.photos||[]).length>3||(a.pdfs||[]).length>3)throw Error('Too many attachments');for(const data of a.photos||[])photos.push(dataURLtoBlob(data));for(const entry of a.pdfs||[])pdfs.push(dataURLtoBlob(entry.data,String(entry.name||'document.pdf')))}files.push({key,photos,pdfs})}if(!confirm('Restore backup? Existing notes and their attachments will be replaced.'))return;msg('Restoring backup...');const oldNotes=notes;const oldFiles=[];for(const n of oldNotes)oldFiles.push({key:n.id,...await getAttachments(n.id)});try{for(const x of files)await putAttachments(x.key,{photos:x.photos,pdfs:x.pdfs});notes=restored;if(!saveNotes())throw Error('Cannot save restored notes');for(const x of oldFiles)await deleteAttachments(x.key);renderNotes();msg('✅ Full backup restored')}catch(err){notes=oldNotes;saveNotes();for(const x of files)try{await deleteAttachments(x.key)}catch{}throw err}}catch(err){msg('❌ Restore failed: '+err.message)}};
-$('newNoteButton').onclick=newNote;$('saveButton').onclick=saveCurrentNote;$('cancelButton').onclick=()=>{editorSession++;editingId=null;$('editor').hidden=true;selectedPhotos=[];selectedPdfs=[];renderPreview()};$('lockButton').onclick=lockNotes;$('search').oninput=renderNotes;
-function applyTheme(theme){document.body.className=theme==='light'?'light':'dark';$('themeButton').textContent=theme==='light'?'🌙 Dark':'☀️ Light';try{localStorage.setItem(THEME_KEY,theme)}catch{}}$('themeButton').onclick=()=>applyTheme(document.body.classList.contains('light')?'dark':'light');applyTheme(localStorage.getItem(THEME_KEY)||'dark');document.addEventListener('visibilitychange',()=>{if(document.hidden&&unlocked)lockNotes()});refreshLock();
-</script><script>if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.warn));</script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>My Private Notes</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 15px;
+        background: #000;
+        color: #fff;
+        font:
+          16px Arial,
+          sans-serif;
+      }
+      .app {
+        max-width: 520px;
+        margin: 15px auto;
+        padding: 20px;
+        border: 1px solid #555;
+        border-radius: 18px;
+      }
+      h2,
+      .designer {
+        text-align: center;
+      }
+      .designer {
+        font-size: 12px;
+        color: #a5f3fc;
+        font-style: italic;
+      }
+      input,
+      textarea,
+      select {
+        display: block;
+        width: 100%;
+        margin: 9px 0;
+        padding: 12px;
+        border-radius: 9px;
+        border: 1px solid #777;
+        background: #181818;
+        color: inherit;
+        font: inherit;
+      }
+      textarea {
+        min-height: 130px;
+      }
+      button {
+        border: 1px solid #666;
+        border-radius: 9px;
+        padding: 11px;
+        background: #242424;
+        color: #fff;
+        font-weight: bold;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.5;
+      }
+      .primary {
+        background: #ffbf00;
+        color: #172554;
+        border-color: #ffbf00;
+      }
+      .danger {
+        background: #b91c1c;
+        color: #fff;
+      }
+      .full {
+        width: 100%;
+        margin: 10px 0;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        margin: 10px 0;
+        flex-wrap: wrap;
+      }
+      .row button {
+        flex: 1;
+        min-width: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .message {
+        color: #fbbf24;
+        font-size: 14px;
+      }
+      .countdown {
+        padding: 14px;
+        background: #451a03;
+        border: 1px solid #f59e0b;
+        border-radius: 10px;
+      }
+      .pin {
+        text-align: center;
+        font-size: 26px;
+        letter-spacing: 8px;
+      }
+      .note {
+        margin: 12px 0;
+        padding: 15px;
+        border-radius: 12px;
+        color: #172033;
+        overflow-wrap: anywhere;
+      }
+      .note p {
+        white-space: pre-wrap;
+      }
+      .note small {
+        display: block;
+        margin: 8px 0;
+      }
+      .red {
+        background: #fecaca;
+      }
+      .blue {
+        background: #bfdbfe;
+      }
+      .green {
+        background: #bbf7d0;
+      }
+      .yellow {
+        background: #fef08a;
+      }
+      .purple {
+        background: #e9d5ff;
+      }
+      .note button {
+        background: #fff;
+        color: #172554;
+      }
+      .note button.danger {
+        background: #b91c1c;
+        color: #fff;
+      }
+      .editor {
+        padding: 12px;
+        border: 1px solid #555;
+        border-radius: 12px;
+        margin: 14px 0;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .thumb {
+        position: relative;
+        min-width: 0;
+      }
+      .thumb img {
+        width: 100%;
+        height: 88px;
+        object-fit: cover;
+        border-radius: 8px;
+      }
+      .thumb button {
+        position: absolute;
+        right: 0;
+        top: 0;
+        background: #b91c1c;
+        color: #fff;
+        padding: 3px 8px;
+      }
+      .attachment {
+        padding: 8px;
+        border: 1px solid #888;
+        border-radius: 8px;
+        margin: 6px 0;
+        overflow-wrap: anywhere;
+      }
+      .attachment button {
+        margin: 3px;
+      }
+      .viewer {
+        position: fixed;
+        inset: 0;
+        background: #000f;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px;
+      }
+      .viewer img {
+        max-width: 100%;
+        max-height: 85vh;
+        object-fit: contain;
+      }
+      .viewer button {
+        position: absolute;
+        right: 12px;
+        top: 12px;
+        background: #ffbf00;
+        color: #000;
+      }
+      body.light {
+        background: #eaf0ff;
+        color: #152b64;
+      }
+      .light .app {
+        background: #fff;
+      }
+      .light input,
+      .light textarea,
+      .light select {
+        background: #fff;
+        color: #152b64;
+      }
+      .light .editor {
+        border-color: #aaa;
+      }
+      label {
+        display: block;
+        margin-top: 12px;
+        font-weight: bold;
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #67e8f9;
+        outline-offset: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <h2>📝 My Private Notes</h2>
+      <p class="designer">Designed by: bth_Anurag</p>
+      <section id="lockScreen">
+        <h3 id="lockTitle">Enter PIN</h3>
+        <p id="lockHint">Enter your 4-digit PIN</p>
+        <form id="pinForm">
+          <input
+            id="pin"
+            class="pin"
+            type="password"
+            inputmode="numeric"
+            pattern="[0-9]{4}"
+            maxlength="4"
+            autocomplete="off"
+            required
+            placeholder="••••"
+          /><button id="unlockButton" class="primary full">Unlock</button>
+        </form>
+        <button type="button" id="forgotPinButton" class="full" hidden>
+          🔑 Forgot PIN?
+        </button>
+        <p id="lockMessage" class="message" aria-live="polite"></p>
+        <div id="lockCountdown" class="countdown" hidden aria-live="polite"></div>
+        <p id="attemptInfo"></p>
+      </section>
+      <section id="recoveryScreen" hidden>
+        <h3 id="recoveryTitle">Security Questions</h3>
+        <p id="recoveryHint"></p>
+        <form id="recoveryForm">
+          <label for="favoriteDate">Favourite date</label
+          ><input id="favoriteDate" required /><label for="favoriteName"
+            >Favourite name</label
+          ><input id="favoriteName" required /><label for="favoriteHero"
+            >Favourite superhero</label
+          ><input id="favoriteHero" required />
+          <div id="newPinFields" hidden>
+            <label for="newPin">New 4-digit PIN</label
+            ><input
+              id="newPin"
+              type="password"
+              inputmode="numeric"
+              pattern="[0-9]{4}"
+              maxlength="4"
+            /><label for="confirmNewPin">Confirm PIN</label
+            ><input
+              id="confirmNewPin"
+              type="password"
+              inputmode="numeric"
+              pattern="[0-9]{4}"
+              maxlength="4"
+            />
+          </div>
+          <button id="recoverySubmit" class="primary full">Continue</button
+          ><button type="button" id="recoveryCancel" class="full">← Back</button>
+        </form>
+        <p id="recoveryMessage" class="message"></p>
+      </section>
+      <section id="notesScreen" hidden>
+        <div class="row">
+          <strong style="flex: 2">📚 My Notes</strong
+          ><button type="button" id="themeButton">☀️ Light</button
+          ><button type="button" id="lockButton">🔒 Lock</button>
+        </div>
+        <input id="search" type="search" placeholder="🔍 Search notes" /><button
+          type="button"
+          id="newNoteButton"
+          class="primary full"
+        >
+          + Create New Note
+        </button>
+        <div id="editor" class="editor" hidden>
+          <h3 id="editorTitle">New Note</h3>
+          <label for="noteTitle">Note Title</label
+          ><input id="noteTitle" maxlength="100" placeholder="Train Timing" /><label
+            for="noteText"
+            >Write Your Note</label
+          ><textarea id="noteText" placeholder="Write here..."></textarea
+          ><label for="noteColor">Note Colour</label
+          ><select id="noteColor">
+            <option value="yellow">🟡 Yellow</option>
+            <option value="red">🔴 Red</option>
+            <option value="blue">🔵 Blue</option>
+            <option value="green">🟢 Green</option>
+            <option value="purple">🟣 Purple</option></select
+          ><label for="photoInput">📷 Photos (maximum 3)</label
+          ><input id="photoInput" type="file" accept="image/*" multiple />
+          <div id="photoPreview" class="grid"></div>
+          <p id="photoCount"></p>
+          <label for="pdfInput">📄 PDFs (maximum 3, 5 MB each)</label
+          ><input id="pdfInput" type="file" accept=".pdf,application/pdf" multiple />
+          <div id="pdfPreview"></div>
+          <p id="pdfCount"></p>
+          <div class="row">
+            <button type="button" id="saveButton" class="primary">💾 Save</button
+            ><button type="button" id="cancelButton">Cancel</button>
+          </div>
+        </div>
+        <div id="notesList"></div>
+        <div class="row">
+          <button type="button" id="exportButton">📥 Full Backup</button
+          ><button type="button" id="importButton">📤 Restore</button>
+        </div>
+        <input id="importFile" type="file" accept=".json,application/json" hidden />
+        <p id="status" class="message" aria-live="polite"></p>
+        <p style="font-size: 12px">
+          Notes and attachments stay on this device. Keep a separate backup.
+        </p>
+      </section>
+    </main>
+    <div id="photoViewer" class="viewer" hidden role="dialog" aria-label="Photo viewer">
+      <button type="button" id="closeViewer">✕</button
+      ><img id="viewerImage" alt="Note photo" />
+    </div>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const PIN_KEY = "anurag_notes_pin",
+        NOTES_KEY = "anurag_personal_notes",
+        THEME_KEY = "anurag_notes_theme",
+        RECOVERY_KEY = "anurag_notes_recovery",
+        ATTEMPT_KEY = "anurag_login_attempts",
+        LOCK_UNTIL_KEY = "anurag_lock_until",
+        LOGIN_STAGE_KEY = "anurag_login_stage";
+      const DB_NAME = "anurag_notes_photos",
+        STORE = "attachments";
+      const colors = ["yellow", "red", "blue", "green", "purple"];
+      let notes = [],
+        editingId = null,
+        unlocked = false,
+        setupStage = 0,
+        firstPin = "",
+        recoveryMode = "setup",
+        loginTimer = null,
+        selectedPhotos = [],
+        selectedPdfs = [],
+        editorSession = 0,
+        renderSession = 0,
+        saving = false,
+        previewUrls = [],
+        displayUrls = [],
+        viewerUrl = null,
+        dbPromise = null;
+      const status = $("status");
+      function msg(t) {
+        status.textContent = t;
+      }
+      function id() {
+        return crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random();
+      }
+      function readNotes() {
+        try {
+          let a = JSON.parse(localStorage.getItem(NOTES_KEY) || "[]");
+          return Array.isArray(a) ? a : [];
+        } catch {
+          return [];
+        }
+      }
+      function saveNotes() {
+        try {
+          localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+          return true;
+        } catch {
+          msg("Storage unavailable or full");
+          return false;
+        }
+      }
+      function openDB() {
+        if (!dbPromise)
+          dbPromise = new Promise((resolve, reject) => {
+            const r = indexedDB.open(DB_NAME, 1);
+            r.onupgradeneeded = () => {
+              if (!r.result.objectStoreNames.contains(STORE))
+                r.result.createObjectStore(STORE);
+            };
+            r.onsuccess = () => resolve(r.result);
+            r.onerror = () => reject(r.error);
+          }).catch((e) => {
+            dbPromise = null;
+            throw e;
+          });
+        return dbPromise;
+      }
+      async function getAttachments(key) {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE, "readonly");
+          const r = tx.objectStore(STORE).get(key);
+          r.onsuccess = () => {
+            const v = r.result;
+            if (Array.isArray(v)) resolve({ photos: v, pdfs: [] });
+            else resolve({ photos: v?.photos || [], pdfs: v?.pdfs || [] });
+          };
+          r.onerror = () => reject(r.error);
+        });
+      }
+      async function putAttachments(key, value) {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE, "readwrite");
+          tx.objectStore(STORE).put(value, key);
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+          tx.onabort = () => reject(tx.error);
+        });
+      }
+      async function deleteAttachments(key) {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE, "readwrite");
+          tx.objectStore(STORE).delete(key);
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+          tx.onabort = () => reject(tx.error);
+        });
+      }
+      function vibrate() {
+        try {
+          navigator.vibrate?.([200, 100, 200]);
+        } catch {}
+      }
+      function stage() {
+        return localStorage.getItem(LOGIN_STAGE_KEY) || "initial";
+      }
+      function attempts() {
+        return Math.max(0, Number(localStorage.getItem(ATTEMPT_KEY) || 0) || 0);
+      }
+      function resetSecurity() {
+        [ATTEMPT_KEY, LOCK_UNTIL_KEY, LOGIN_STAGE_KEY].forEach((k) =>
+          localStorage.removeItem(k),
+        );
+        clearInterval(loginTimer);
+      }
+      function updateSecurity() {
+        clearInterval(loginTimer);
+        const s = stage(),
+          end = Number(localStorage.getItem(LOCK_UNTIL_KEY) || 0);
+        if (s === "waiting" && Date.now() >= end) {
+          localStorage.setItem(LOGIN_STAGE_KEY, "final");
+          localStorage.setItem(ATTEMPT_KEY, "0");
+          localStorage.removeItem(LOCK_UNTIL_KEY);
+          return updateSecurity();
+        }
+        const blocked = s === "recovery" || s === "waiting";
+        $("pin").disabled = blocked;
+        $("unlockButton").disabled = blocked;
+        $("lockCountdown").hidden = !blocked;
+        $("attemptInfo").textContent =
+          s === "recovery"
+            ? "PIN login disabled"
+            : s === "waiting"
+              ? "Please wait"
+              : `${Math.max(0, (s === "final" ? 2 : 4) - attempts())} attempts remaining`;
+        if (s === "recovery") $("lockCountdown").textContent = "🔒 Use Forgot PIN";
+        if (s === "waiting") {
+          const tick = () => {
+            const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+            $("lockCountdown").textContent = `🔒 Try again in ${left} seconds`;
+            if (!left) updateSecurity();
+          };
+          tick();
+          loginTimer = setInterval(tick, 500);
+        }
+      }
+      function wrongPin() {
+        vibrate();
+        const n = attempts() + 1,
+          s = stage();
+        localStorage.setItem(ATTEMPT_KEY, String(n));
+        $("pin").value = "";
+        $("lockMessage").textContent = "❌ Incorrect PIN";
+        if (s === "initial" && n >= 4) {
+          localStorage.setItem(LOGIN_STAGE_KEY, "waiting");
+          localStorage.setItem(LOCK_UNTIL_KEY, String(Date.now() + 30000));
+        } else if (s === "final" && n >= 2)
+          localStorage.setItem(LOGIN_STAGE_KEY, "recovery");
+        updateSecurity();
+      }
+      function refreshLock() {
+        const has = localStorage.getItem(PIN_KEY) !== null;
+        $("pin").value = "";
+        $("lockMessage").textContent = "";
+        $("lockTitle").textContent = has ? "Welcome Back" : "Create Your PIN";
+        $("lockHint").textContent = has
+          ? "Enter your 4-digit PIN"
+          : "Choose a 4-digit PIN";
+        $("unlockButton").textContent = has ? "🔓 Unlock Notes" : "Continue";
+        $("forgotPinButton").hidden = !(has && localStorage.getItem(RECOVERY_KEY));
+        if (has) updateSecurity();
+        else {
+          $("pin").disabled = false;
+          $("unlockButton").disabled = false;
+          $("lockCountdown").hidden = true;
+          $("attemptInfo").textContent = "";
+        }
+      }
+      function openNotes() {
+        unlocked = true;
+        notes = readNotes();
+        $("lockScreen").hidden = true;
+        $("recoveryScreen").hidden = true;
+        $("notesScreen").hidden = false;
+        $("editor").hidden = true;
+        $("search").value = "";
+        renderNotes();
+      }
+      function lockNotes() {
+        unlocked = false;
+        notes = [];
+        editorSession++;
+        renderSession++;
+        editingId = null;
+        selectedPhotos = [];
+        selectedPdfs = [];
+        clearUrls(previewUrls);
+        clearUrls(displayUrls);
+        closeViewer();
+        $("notesScreen").hidden = true;
+        $("recoveryScreen").hidden = true;
+        $("lockScreen").hidden = false;
+        refreshLock();
+      }
+      $("pinForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const saved = localStorage.getItem(PIN_KEY);
+        if (saved !== null) {
+          updateSecurity();
+          if ($("pin").disabled) return;
+        }
+        const pin = $("pin").value;
+        if (!/^\d{4}$/.test(pin))
+          return void ($("lockMessage").textContent = "Enter exactly 4 digits");
+        if (saved === null) {
+          if (!setupStage) {
+            firstPin = pin;
+            setupStage = 1;
+            $("pin").value = "";
+            $("lockTitle").textContent = "Confirm PIN";
+            $("unlockButton").textContent = "Create PIN";
+            return;
+          }
+          if (pin !== firstPin)
+            return void ($("lockMessage").textContent = "PINs do not match");
+          localStorage.setItem(PIN_KEY, pin);
+          firstPin = "";
+          resetSecurity();
+          return localStorage.getItem(RECOVERY_KEY) ? openNotes() : openRecovery("setup");
+        }
+        if (pin === saved) {
+          resetSecurity();
+          localStorage.getItem(RECOVERY_KEY) ? openNotes() : openRecovery("setup");
+        } else wrongPin();
+      });
+      function answers() {
+        return ["favoriteDate", "favoriteName", "favoriteHero"].map((x) =>
+          $(x).value.trim().toLowerCase().replace(/\s+/g, " "),
+        );
+      }
+      function openRecovery(mode) {
+        recoveryMode = mode;
+        $("lockScreen").hidden = true;
+        $("notesScreen").hidden = true;
+        $("recoveryScreen").hidden = false;
+        $("recoveryForm").reset();
+        $("recoveryMessage").textContent = "";
+        $("newPinFields").hidden = mode !== "reset";
+        $("newPin").required = $("confirmNewPin").required = mode === "reset";
+        $("recoveryTitle").textContent =
+          mode === "setup" ? "Set Security Questions" : "Recover PIN";
+        $("recoveryHint").textContent =
+          mode === "setup" ? "Save your three answers" : "Enter your saved answers";
+        $("recoverySubmit").textContent =
+          mode === "setup" ? "Save Questions" : "Verify and Reset PIN";
+      }
+      $("forgotPinButton").onclick = () => openRecovery("reset");
+      $("recoveryCancel").onclick = () => {
+        $("recoveryScreen").hidden = true;
+        $("lockScreen").hidden = false;
+        refreshLock();
+      };
+      $("recoveryForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const a = answers();
+        if (a.some((x) => !x))
+          return void ($("recoveryMessage").textContent = "Answer all questions");
+        if (recoveryMode === "setup") {
+          localStorage.setItem(RECOVERY_KEY, JSON.stringify(a));
+          return openNotes();
+        }
+        let old;
+        try {
+          old = JSON.parse(localStorage.getItem(RECOVERY_KEY));
+        } catch {}
+        if (!Array.isArray(old) || !a.every((v, i) => v === old[i]))
+          return void ($("recoveryMessage").textContent = "Incorrect answers");
+        const p = $("newPin").value;
+        if (!/^\d{4}$/.test(p) || p !== $("confirmNewPin").value)
+          return void ($("recoveryMessage").textContent = "Enter matching 4-digit PINs");
+        localStorage.setItem(PIN_KEY, p);
+        resetSecurity();
+        $("recoveryCancel").click();
+        $("lockMessage").textContent = "PIN reset. Enter your new PIN.";
+      });
+      function clearUrls(arr) {
+        arr.forEach((u) => URL.revokeObjectURL(u));
+        arr.length = 0;
+      }
+      async function compress(file) {
+        if (!file.type.startsWith("image/")) throw Error("Select an image");
+        if (file.size > 15 * 1024 * 1024) throw Error("Photo exceeds 15 MB");
+        const bmp = await createImageBitmap(file);
+        try {
+          const scale = Math.min(1, 1280 / Math.max(bmp.width, bmp.height)),
+            c = document.createElement("canvas");
+          c.width = Math.max(1, Math.round(bmp.width * scale));
+          c.height = Math.max(1, Math.round(bmp.height * scale));
+          const ctx = c.getContext("2d");
+          ctx.fillStyle = "#fff";
+          ctx.fillRect(0, 0, c.width, c.height);
+          ctx.drawImage(bmp, 0, 0, c.width, c.height);
+          return await new Promise((res, rej) =>
+            c.toBlob(
+              (b) => (b ? res(b) : rej(Error("Image compression failed"))),
+              "image/jpeg",
+              0.75,
+            ),
+          );
+        } finally {
+          bmp.close();
+        }
+      }
+      function openViewer(blob) {
+        closeViewer();
+        viewerUrl = URL.createObjectURL(blob);
+        $("viewerImage").src = viewerUrl;
+        $("photoViewer").hidden = false;
+      }
+      function closeViewer() {
+        $("photoViewer").hidden = true;
+        $("viewerImage").removeAttribute("src");
+        if (viewerUrl) URL.revokeObjectURL(viewerUrl);
+        viewerUrl = null;
+      }
+      $("closeViewer").onclick = closeViewer;
+      function renderPreview() {
+        clearUrls(previewUrls);
+        $("photoPreview").replaceChildren();
+        $("pdfPreview").replaceChildren();
+        $("photoCount").textContent = `${selectedPhotos.length}/3 photos`;
+        $("pdfCount").textContent = `${selectedPdfs.length}/3 PDFs`;
+        selectedPhotos.forEach((blob, i) => {
+          const box = document.createElement("div");
+          box.className = "thumb";
+          const img = document.createElement("img"),
+            url = URL.createObjectURL(blob);
+          previewUrls.push(url);
+          img.src = url;
+          img.alt = "Photo " + (i + 1);
+          img.onclick = () => openViewer(blob);
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.textContent = "×";
+          remove.onclick = () => {
+            selectedPhotos.splice(i, 1);
+            renderPreview();
+          };
+          box.append(img, remove);
+          $("photoPreview").append(box);
+        });
+        selectedPdfs.forEach((file, i) => {
+          const row = document.createElement("div");
+          row.className = "attachment";
+          const label = document.createElement("span");
+          label.textContent = "📄 " + file.name + " ";
+          const view = document.createElement("button");
+          view.type = "button";
+          view.textContent = "Open";
+          view.onclick = () => openPdf(file);
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.textContent = "Remove";
+          remove.onclick = () => {
+            selectedPdfs.splice(i, 1);
+            renderPreview();
+          };
+          row.append(label, view, remove);
+          $("pdfPreview").append(row);
+        });
+      }
+      async function openPdf(file) {
+        const url = URL.createObjectURL(file);
+        const tab = window.open(url, "_blank");
+        if (!tab) msg("Allow pop-ups to open PDF");
+        setTimeout(() => URL.revokeObjectURL(url), 120000);
+      }
+      $("photoInput").onchange = async (e) => {
+        const files = Array.from(e.target.files);
+        e.target.value = "";
+        if (files.length + selectedPhotos.length > 3) return alert("Maximum 3 photos");
+        const session = editorSession;
+        for (const file of files) {
+          try {
+            const blob = await compress(file);
+            if (session !== editorSession || !unlocked) return;
+            selectedPhotos.push(blob);
+            renderPreview();
+          } catch (err) {
+            alert(err.message);
+          }
+        }
+      };
+      $("pdfInput").onchange = (e) => {
+        const files = Array.from(e.target.files);
+        e.target.value = "";
+        if (files.length + selectedPdfs.length > 3) return alert("Maximum 3 PDFs");
+        for (const f of files) {
+          if (
+            f.size > 5 * 1024 * 1024 ||
+            !(f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf"))
+          ) {
+            alert("Only PDF files up to 5 MB");
+            continue;
+          }
+          selectedPdfs.push(f);
+        }
+        renderPreview();
+      };
+      function newNote() {
+        editorSession++;
+        editingId = null;
+        $("noteTitle").value = "";
+        $("noteText").value = "";
+        $("noteColor").value = "yellow";
+        selectedPhotos = [];
+        selectedPdfs = [];
+        renderPreview();
+        $("editorTitle").textContent = "New Note";
+        $("editor").hidden = false;
+      }
+      async function editNote(key) {
+        const n = notes.find((x) => x.id === key);
+        if (!n) return;
+        const session = ++editorSession;
+        editingId = key;
+        $("noteTitle").value = n.title;
+        $("noteText").value = n.text;
+        $("noteColor").value = n.color;
+        selectedPhotos = [];
+        selectedPdfs = [];
+        renderPreview();
+        $("editor").hidden = false;
+        $("editorTitle").textContent = "Edit Note";
+        try {
+          const a = await getAttachments(key);
+          if (session !== editorSession || !unlocked) return;
+          selectedPhotos = a.photos.slice(0, 3);
+          selectedPdfs = a.pdfs.slice(0, 3);
+          renderPreview();
+        } catch {
+          msg("Cannot load attachments");
+        }
+      }
+      async function saveCurrentNote() {
+        if (!unlocked || saving) return;
+        const title = $("noteTitle").value.trim(),
+          text = $("noteText").value.trim();
+        if (!title && !text) return msg("Write a note first");
+        saving = true;
+        $("saveButton").disabled = true;
+        const previous = JSON.stringify(notes),
+          key = editingId || id();
+        let previousFiles;
+        try {
+          previousFiles = await getAttachments(key);
+          await putAttachments(key, { photos: selectedPhotos, pdfs: selectedPdfs });
+          const n = notes.find((x) => x.id === key);
+          if (n) {
+            n.title = title || "Untitled Note";
+            n.text = text;
+            n.color = $("noteColor").value;
+            n.updated = new Date().toISOString();
+          } else
+            notes.unshift({
+              id: key,
+              title: title || "Untitled Note",
+              text,
+              color: $("noteColor").value,
+              updated: new Date().toISOString(),
+            });
+          if (!saveNotes()) throw Error("Cannot save text");
+          editorSession++;
+          $("editor").hidden = true;
+          editingId = null;
+          selectedPhotos = [];
+          selectedPdfs = [];
+          renderPreview();
+          renderNotes();
+          msg("✅ Note and attachments saved");
+        } catch (err) {
+          notes = JSON.parse(previous);
+          try {
+            await putAttachments(key, previousFiles || { photos: [], pdfs: [] });
+          } catch {}
+          msg("❌ " + err.message);
+        } finally {
+          saving = false;
+          $("saveButton").disabled = false;
+        }
+      }
+      async function deleteNote(key) {
+        if (!confirm("Delete note and all attachments?")) return;
+        const previous = notes;
+        notes = notes.filter((x) => x.id !== key);
+        if (!saveNotes()) {
+          notes = previous;
+          return;
+        }
+        try {
+          await deleteAttachments(key);
+        } catch {
+          msg("Photo cleanup failed");
+        }
+        renderNotes();
+      }
+      function renderNotes() {
+        renderSession++;
+        const session = renderSession;
+        clearUrls(displayUrls);
+        $("notesList").replaceChildren();
+        const q = $("search").value.trim().toLowerCase(),
+          filtered = notes.filter((n) =>
+            (n.title + " " + n.text).toLowerCase().includes(q),
+          );
+        if (!filtered.length) {
+          $("notesList").textContent = q ? "No matches" : "No notes yet";
+          return;
+        }
+        filtered.forEach((n) => {
+          const card = document.createElement("article");
+          card.className = "note " + (colors.includes(n.color) ? n.color : "yellow");
+          const h = document.createElement("h3");
+          h.textContent = n.title;
+          const p = document.createElement("p");
+          p.textContent = n.text;
+          const attachments = document.createElement("div");
+          const small = document.createElement("small");
+          small.textContent = "Updated: " + new Date(n.updated).toLocaleString();
+          const row = document.createElement("div");
+          row.className = "row";
+          const edit = document.createElement("button");
+          edit.textContent = "✏️ Edit";
+          edit.onclick = () => editNote(n.id);
+          const del = document.createElement("button");
+          del.className = "danger";
+          del.textContent = "🗑️ Delete";
+          del.onclick = () => deleteNote(n.id);
+          row.append(edit, del);
+          card.append(h, p, attachments, small, row);
+          $("notesList").append(card);
+          getAttachments(n.id)
+            .then((a) => {
+              if (session !== renderSession || !unlocked) return;
+              const grid = document.createElement("div");
+              grid.className = "grid";
+              a.photos.forEach((blob, i) => {
+                const b = document.createElement("button");
+                b.type = "button";
+                b.className = "saved-photo";
+                const img = document.createElement("img");
+                img.style.cssText = "width:100%;height:85px;object-fit:cover";
+                const url = URL.createObjectURL(blob);
+                displayUrls.push(url);
+                img.src = url;
+                img.alt = "Photo " + (i + 1);
+                b.onclick = () => openViewer(blob);
+                b.append(img);
+                grid.append(b);
+              });
+              attachments.append(grid);
+              a.pdfs.forEach((f) => {
+                const b = document.createElement("button");
+                b.type = "button";
+                b.className = "attachment";
+                b.textContent = "📄 " + f.name;
+                b.onclick = () => openPdf(f);
+                attachments.append(b);
+              });
+            })
+            .catch(() => {
+              attachments.textContent = "Attachments unavailable";
+            });
+        });
+      }
+      function blobToDataURL(blob) {
+        return new Promise((res, rej) => {
+          const r = new FileReader();
+          r.onload = () => res(r.result);
+          r.onerror = () => rej(r.error);
+          r.readAsDataURL(blob);
+        });
+      }
+      function dataURLtoBlob(data, name) {
+        if (
+          typeof data !== "string" ||
+          !/^data:(image\/jpeg|image\/png|image\/webp|application\/pdf);base64,/.test(
+            data,
+          )
+        )
+          throw Error("Invalid attachment data");
+        const [meta, b64] = data.split(",");
+        const binary = atob(b64);
+        if (binary.length > 8 * 1024 * 1024) throw Error("Attachment too large");
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        const blob = new Blob([bytes], { type: meta.slice(5, -7) });
+        return name ? new File([blob], name, { type: blob.type }) : blob;
+      }
+      $("exportButton").onclick = async () => {
+        try {
+          msg("Preparing full backup...");
+          const entries = [];
+          for (const n of notes) {
+            const a = await getAttachments(n.id);
+            entries.push({
+              ...n,
+              attachments: {
+                photos: await Promise.all(a.photos.map(blobToDataURL)),
+                pdfs: await Promise.all(
+                  a.pdfs.map(async (f) => ({
+                    name: f.name || "document.pdf",
+                    data: await blobToDataURL(f),
+                  })),
+                ),
+              },
+            });
+          }
+          const payload = {
+            format: "anurag-notes-full",
+            version: 1,
+            exported: new Date().toISOString(),
+            notes: entries,
+          };
+          const url = URL.createObjectURL(
+            new Blob([JSON.stringify(payload)], { type: "application/json" }),
+          );
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "my-private-notes-full-backup.json";
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
+          msg("✅ Full backup downloaded");
+        } catch (e) {
+          msg("❌ Backup failed: " + e.message);
+        }
+      };
+      $("importButton").onclick = () => $("importFile").click();
+      $("importFile").onchange = async (e) => {
+        const file = e.target.files[0];
+        e.target.value = "";
+        if (!file) return;
+        try {
+          if (file.size > 80 * 1024 * 1024) throw Error("Backup too large");
+          const parsed = JSON.parse(await file.text());
+          const full =
+            parsed?.format === "anurag-notes-full" && Array.isArray(parsed.notes);
+          const source = full ? parsed.notes : parsed;
+          if (!Array.isArray(source) || source.length > 10000)
+            throw Error("Invalid backup");
+          const restored = [];
+          const files = [];
+          for (const n of source) {
+            if (!n || typeof n.title !== "string" || typeof n.text !== "string")
+              throw Error("Invalid note");
+            const key = id();
+            restored.push({
+              id: key,
+              title: n.title.slice(0, 100),
+              text: n.text.slice(0, 100000),
+              color: colors.includes(n.color) ? n.color : "yellow",
+              updated: new Date().toISOString(),
+            });
+            const photos = [],
+              pdfs = [];
+            if (full) {
+              const a = n.attachments || {};
+              if ((a.photos || []).length > 3 || (a.pdfs || []).length > 3)
+                throw Error("Too many attachments");
+              for (const data of a.photos || []) photos.push(dataURLtoBlob(data));
+              for (const entry of a.pdfs || [])
+                pdfs.push(
+                  dataURLtoBlob(entry.data, String(entry.name || "document.pdf")),
+                );
+            }
+            files.push({ key, photos, pdfs });
+          }
+          if (
+            !confirm(
+              "Restore backup? Existing notes and their attachments will be replaced.",
+            )
+          )
+            return;
+          msg("Restoring backup...");
+          const oldNotes = notes;
+          const oldFiles = [];
+          for (const n of oldNotes)
+            oldFiles.push({ key: n.id, ...(await getAttachments(n.id)) });
+          try {
+            for (const x of files)
+              await putAttachments(x.key, { photos: x.photos, pdfs: x.pdfs });
+            notes = restored;
+            if (!saveNotes()) throw Error("Cannot save restored notes");
+            for (const x of oldFiles) await deleteAttachments(x.key);
+            renderNotes();
+            msg("✅ Full backup restored");
+          } catch (err) {
+            notes = oldNotes;
+            saveNotes();
+            for (const x of files)
+              try {
+                await deleteAttachments(x.key);
+              } catch {}
+            throw err;
+          }
+        } catch (err) {
+          msg("❌ Restore failed: " + err.message);
+        }
+      };
+      $("newNoteButton").onclick = newNote;
+      $("saveButton").onclick = saveCurrentNote;
+      $("cancelButton").onclick = () => {
+        editorSession++;
+        editingId = null;
+        $("editor").hidden = true;
+        selectedPhotos = [];
+        selectedPdfs = [];
+        renderPreview();
+      };
+      $("lockButton").onclick = lockNotes;
+      $("search").oninput = renderNotes;
+      function applyTheme(theme) {
+        document.body.className = theme === "light" ? "light" : "dark";
+        $("themeButton").textContent = theme === "light" ? "🌙 Dark" : "☀️ Light";
+        try {
+          localStorage.setItem(THEME_KEY, theme);
+        } catch {}
+      }
+      $("themeButton").onclick = () =>
+        applyTheme(document.body.classList.contains("light") ? "dark" : "light");
+      applyTheme(localStorage.getItem(THEME_KEY) || "dark");
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden && unlocked) lockNotes();
+      });
+      refreshLock();
+    </script>
+    <script>
+      if ("serviceWorker" in navigator)
+        window.addEventListener("load", () =>
+          navigator.serviceWorker.register("./sw.js").catch(console.warn),
+        );
+    </script>
+  </body>
+</html>
