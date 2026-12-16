@@ -2047,6 +2047,30 @@ document.addEventListener(
 refreshLockScreen();
 
 </script>
+<script>
 
+// REGISTER SERVICE WORKER
+
+if ("serviceWorker" in navigator) {
+
+    window.addEventListener("load", function() {
+
+        navigator.serviceWorker.register("./sw.js")
+
+            .then(function() {
+                console.log("Offline mode ready");
+            })
+
+            .catch(function(error) {
+                console.log(
+                    "Service Worker Error:",
+                    error
+                );
+            });
+
+    });
+}
+
+</script>
 </body>
 </html>
